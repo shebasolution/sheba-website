@@ -3,6 +3,9 @@ import { Navbar } from '@/components/public/Navbar';
 import { Footer } from '@/components/public/Footer';
 import { MobileStickyBar } from '@/components/public/MobileStickyBar';
 import { WhatsAppFloatingButton } from '@/components/public/WhatsAppFloatingButton';
+import { AiChatWidget } from '@/components/public/AiChatWidget';
+import { CommandPalette } from '@/components/public/CommandPalette';
+import { CookieConsent } from '@/components/public/CookieConsent';
 
 interface PublicLayoutProps {
     children: ReactNode;
@@ -27,8 +30,18 @@ export function PublicLayout({ children }: PublicLayoutProps) {
 
             {/* WhatsApp Floating Contact */}
             <WhatsAppFloatingButton />
+
+            {/* AI Assistant Chat Widget */}
+            <AiChatWidget />
+
+            {/* Cmd+K Quick Command Palette */}
+            <CommandPalette />
+
+            {/* Privacy / Cookie Consent Banner */}
+            <CookieConsent />
         </div>
     );
 }
 
 export default PublicLayout;
+
