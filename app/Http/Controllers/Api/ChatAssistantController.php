@@ -51,7 +51,7 @@ class ChatAssistantController extends Controller
             ]
         );
 
-        if (! empty($validated['visitor_email']) && empty($session->visitor_email)) {
+        if (! empty($validated['visitor_email']) && empty($session->lead_id)) {
             $session->update([
                 'visitor_name' => $validated['visitor_name'] ?? $session->visitor_name,
                 'visitor_email' => $validated['visitor_email'],
@@ -61,9 +61,9 @@ class ChatAssistantController extends Controller
             // Automatically create or link CRM Lead
             $lead = Lead::create([
                 'type' => 'ai_chat',
-                'name' => $session->visitor_name ?? 'Website Visitor',
-                'email' => $session->visitor_email,
-                'phone' => $session->visitor_phone,
+                'name' => $validated['visitor_name'] ?? $session->visitor_name ?? 'Website Visitor',
+                'email' => $validated['visitor_email'],
+                'phone' => $validated['visitor_phone'] ?? $session->visitor_phone,
                 'message' => 'Lead captured via floating Sheba AI Assistant.',
                 'status' => 'new',
                 'metadata' => ['chat_session_id' => $session->id],
