@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <!-- Dynamic SEO metadata passed from Laravel controllers -->
+    <title>{{ $meta['title'] ?? config('app.name', 'Sheba Solutions') . ' | Intelligent Software & Digital Systems' }}</title>
+    <meta name="description" content="{{ $meta['description'] ?? 'Sheba Solutions builds intelligent software, ERP systems, AI engineering, cyber security, and data analytics for growing businesses in East Africa and globally.' }}">
+    <meta name="keywords" content="{{ $meta['keywords'] ?? 'software development, ERP, agentic AI, cyber security, data analytics, Ethiopia, Africa tech, Sheba Solutions' }}">
+    <link rel="canonical" href="{{ $meta['canonical'] ?? url()->current() }}">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="{{ $meta['og_type'] ?? 'website' }}">
+    <meta property="og:url" content="{{ $meta['canonical'] ?? url()->current() }}">
+    <meta property="og:title" content="{{ $meta['title'] ?? config('app.name', 'Sheba Solutions') }}">
+    <meta property="og:description" content="{{ $meta['description'] ?? 'Intelligent software for growing businesses.' }}">
+    <meta property="og:image" content="{{ $meta['og_image'] ?? asset('images/sheba-og-preview.jpg') }}">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $meta['title'] ?? config('app.name', 'Sheba Solutions') }}">
+    <meta name="twitter:description" content="{{ $meta['description'] ?? 'Intelligent software for growing businesses.' }}">
+    <meta name="twitter:image" content="{{ $meta['og_image'] ?? asset('images/sheba-og-preview.jpg') }}">
+
+    <!-- JSON-LD Structured Data Schema -->
+    <script type="application/ld+json">
+        {!! json_encode($schemaJsonLd ?? [
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => 'Sheba Solutions',
+            'url' => 'https://shebasolution.com',
+            'logo' => 'https://shebasolution.com/images/sheba-logo.svg',
+            'description' => 'Intelligent software, ERP, agentic AI, cyber security, and cloud systems for modern enterprises.',
+            'contactPoint' => [
+                '@type' => 'ContactPoint',
+                'telephone' => '+251911000000',
+                'contactType' => 'Customer Service',
+                'areaServed' => ['ET', 'KE', 'AE', 'US', 'GB'],
+                'availableLanguage' => ['English', 'Amharic']
+            ]
+        ], JSON_UNESCAPED_SLASHES) !!}
+    </script>
+
+    <!-- Self-hosted / Optimized Fonts (Space Grotesk + Plus Jakarta Sans + Noto Sans Ethiopic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Anti-FOUC inline theme script -->
+    <script>
+        (function() {
+            try {
+                const storedTheme = localStorage.getItem('sheba_theme');
+                const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (storedTheme === 'dark' || (!storedTheme && systemPrefersDark)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    @viteReactRefresh
+    @vite(['resources/css/app.css', 'resources/js/app.tsx'])
+    @inertiaHead
+</head>
+<body class="font-body antialiased bg-slate-50 text-slate-900 dark:bg-[#050811] dark:text-slate-100 selection:bg-amber-500 selection:text-white transition-colors duration-200">
+    @inertia
+</body>
+</html>

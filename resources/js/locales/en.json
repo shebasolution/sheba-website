@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "services": "Services",
+    "portfolio": "Portfolio & Products",
+    "about": "About",
+    "blog": "Insights",
+    "careers": "Careers",
+    "contact": "Contact",
+    "getQuote": "Get a Quote",
+    "admin": "Admin Panel"
+  },
+  "hero": {
+    "tagline": "Intelligent software for growing businesses.",
+    "subheading": "We design, engineer, and deploy high-performance software, enterprise ERPs, and Agentic AI solutions tailored for African enterprises and visionary global teams.",
+    "ctaExplore": "Explore Services",
+    "ctaQuote": "Calculate Project Cost"
+  },
+  "common": {
+    "readMore": "Read More",
+    "viewProject": "View Case Study",
+    "requestDemo": "Request Demo",
+    "contactUs": "Contact Us",
+    "whatsappUs": "Chat on WhatsApp",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  }
+}

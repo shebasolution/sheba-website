@@ -1,0 +1,198 @@
+export interface User {
+    id: number;
+    name: string;
+    email: string;
+    role: 'super_admin' | 'admin' | 'editor' | 'sales';
+    two_factor_enabled: boolean;
+    created_at?: string;
+}
+
+export interface ServiceFeature {
+    title: string;
+    description: string;
+    icon?: string;
+}
+
+export interface ServiceFaq {
+    question: string;
+    answer: string;
+}
+
+export interface Service {
+    id: number;
+    slug: string;
+    name: string;
+    tagline: string;
+    description: string;
+    icon: string;
+    illustration_type: string;
+    features: ServiceFeature[];
+    faqs: ServiceFaq[];
+    tech_stack: string[];
+    sort_order: number;
+    is_active: boolean;
+    meta_title?: string;
+    meta_description?: string;
+}
+
+export interface ProjectResult {
+    metric: string;
+    label: string;
+}
+
+export interface ProjectMedia {
+    id: number;
+    project_id: number;
+    file_path: string;
+    type: 'screenshot' | 'mockup' | 'logo';
+    caption?: string;
+    sort_order: number;
+}
+
+export interface Project {
+    id: number;
+    slug: string;
+    title: string;
+    client_name: string;
+    category: 'healthcare' | 'education' | 'fitness' | 'beauty' | 'enterprise' | 'ai' | 'analytics';
+    excerpt: string;
+    challenge: string;
+    solution: string;
+    results: ProjectResult[];
+    tech_stack: string[];
+    live_url?: string;
+    is_featured: boolean;
+    sort_order: number;
+    media?: ProjectMedia[];
+    meta_title?: string;
+    meta_description?: string;
+}
+
+export interface Post {
+    id: number;
+    slug: string;
+    title: string;
+    excerpt: string;
+    content: string;
+    cover_image: string;
+    author?: User;
+    category: string;
+    tags: string[];
+    reading_time_minutes: number;
+    is_published: boolean;
+    published_at?: string;
+    meta_title?: string;
+    meta_description?: string;
+}
+
+export interface LeadNote {
+    id: number;
+    lead_id: number;
+    user?: User;
+    note: string;
+    created_at: string;
+}
+
+export interface Lead {
+    id: number;
+    type: 'contact' | 'quote' | 'ai_chat';
+    name: string;
+    email: string;
+    phone?: string;
+    company?: string;
+    service_interested?: string;
+    budget_range?: string;
+    timeline?: string;
+    message?: string;
+    metadata?: Record<string, any>;
+    status: 'new' | 'contacted' | 'qualified' | 'won' | 'lost';
+    assigned_to?: User;
+    notes?: LeadNote[];
+    ip_address?: string;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface QuoteRequest {
+    id: number;
+    lead_id: number;
+    project_type: string;
+    selected_features: string[];
+    platform: string[];
+    estimated_min_usd: number;
+    estimated_max_usd: number;
+    estimated_min_etb: number;
+    estimated_max_etb: number;
+    timeline_weeks: number;
+    created_at: string;
+}
+
+export interface Testimonial {
+    id: number;
+    client_name: string;
+    client_title: string;
+    company_name: string;
+    quote: string;
+    rating: number;
+    avatar_url?: string;
+    is_featured: boolean;
+    sort_order: number;
+}
+
+export interface ClientLogo {
+    id: number;
+    name: string;
+    logo_url: string;
+    industry: string;
+    website_url?: string;
+    is_featured: boolean;
+    sort_order: number;
+}
+
+export interface TeamMember {
+    id: number;
+    name: string;
+    role: string;
+    bio: string;
+    photo_url?: string;
+    linkedin_url?: string;
+    twitter_url?: string;
+    sort_order: number;
+}
+
+export interface FaqItem {
+    id: number;
+    category: string;
+    question: string;
+    answer: string;
+    sort_order: number;
+}
+
+export interface PageBlock {
+    id: number;
+    page_key: string;
+    section_key: string;
+    content: Record<string, any>;
+}
+
+export interface PageProps<T = Record<string, unknown>> {
+    auth: {
+        user: User | null;
+    };
+    flash: {
+        success: string | null;
+        error: string | null;
+        info: string | null;
+    };
+    company: {
+        name: string;
+        taglines: string[];
+        currentTagline: string;
+        phone: string;
+        email: string;
+        whatsapp: string;
+        domain: string;
+    };
+    locale: string;
+    [key: string]: any;
+}
