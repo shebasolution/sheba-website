@@ -29,3 +29,24 @@
 - **Context:** Cyber security is a core Sheba service; the site must exemplify top-tier security standards.
 - **Decision:** Session-based Laravel Sanctum authentication with Argon2id password hashing, rate-limited login, TOTP (Google Authenticator / standard RFC 6238) two-factor authentication, session fixation prevention, and granular Spatie permission policies.
 - **Status:** Approved.
+
+## ADR-007: Static Vite Bundling for Zero-Node Production Deployment
+- **Context:** cPanel hosting does not support reliable Node.js daemon processes.
+- **Decision:** All Inertia.js React views are compiled statically during local/CI build into `public/build`. Web server serves static `.js` and `.css` bundles through Apache with Brotli/gzip and long-term cache headers. No Node process is executed on the hosting server.
+- **Status:** Implemented & Verified.
+
+## ADR-008: Two-Tier Resilient AI Assistant Architecture
+- **Context:** Public AI chat widget needs to provide reliable responses even when an Anthropic API key has not yet been supplied or when international payment/network issues occur.
+- **Decision:** Implement a dual-tier response engine in `ChatAssistantController`. When `CLAUDE_API_KEY` is provided, requests route to `claude-3-5-sonnet` with an enterprise system prompt. If absent or unreachable, the system automatically falls back to an intelligent rule-based domain keyword engine covering ERP, AI, Pricing, and Security, and offers WhatsApp escalation.
+- **Status:** Implemented & Verified.
+
+## ADR-009: CRM Kanban Pipeline & Multi-Step Quote Calculator Mechanics
+- **Context:** Inquiries from public contact forms, the interactive cost wizard, and AI chat need to flow into a single unified pipeline.
+- **Decision:** Store all incoming commercial interactions as `Lead` records in MySQL with polymorphic `type` ('contact', 'quote', 'ai_chat') and status lifecycle ('new', 'contacted', 'qualified', 'won', 'lost'). Support both a dense desktop Table and a mobile-friendly Kanban drag/update view with internal notes and CSV export.
+- **Status:** Implemented & Verified.
+
+## ADR-010: SVG QR Code Generation & Non-Destructive TOTP 2FA
+- **Context:** Generating PNG QR codes requires external ImageMagick / GD extensions or remote Google Chart APIs, which leaks secrets or fails on minimal PHP containers.
+- **Decision:** Use `BaconQrCode` with the `SvgImageBackEnd` renderer to output pure vector SVG markup directly inline in the browser. Store encrypted secrets in database using Laravel's `Crypt` facade.
+- **Status:** Implemented & Verified.
+
