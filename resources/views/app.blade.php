@@ -27,7 +27,7 @@
     <!-- JSON-LD Structured Data Schema -->
     <script type="application/ld+json">
         {!! json_encode($schemaJsonLd ?? [
-            '@context' => 'https://schema.org',
+            '@'.'context' => 'https://schema.org',
             '@type' => 'Organization',
             'name' => 'Sheba Solutions',
             'url' => 'https://shebasolution.com',

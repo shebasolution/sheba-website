@@ -5,10 +5,16 @@
 
     RewriteEngine On
 
-    # Force HTTPS in production
+    # Force HTTPS in production (exclude local development)
+    RewriteCond %{HTTP_HOST} !^localhost [NC]
+    RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
     RewriteCond %{HTTPS} off
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Handle assets requested relative to public root (for subfolder installations like XAMPP)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^assets/(.*)$ build/assets/$1 [L]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
