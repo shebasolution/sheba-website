@@ -21,6 +21,7 @@ import {
     Search,
     Sparkles,
 } from 'lucide-react';
+import { isPathActive } from '@/lib/url';
 
 export function Navbar() {
     const { url } = usePage();
@@ -115,7 +116,7 @@ export function Navbar() {
                                 href="/services"
                                 className={cn(
                                     'px-3 py-2 text-sm font-medium rounded-lg inline-flex items-center gap-1 transition-colors',
-                                    url.startsWith('/services')
+                                    isPathActive(url, '/services')
                                         ? 'text-amber-500 font-semibold'
                                         : 'text-slate-700 hover:text-amber-500 dark:text-slate-300 dark:hover:text-amber-400'
                                 )}
@@ -169,7 +170,7 @@ export function Navbar() {
                             href="/portfolio"
                             className={cn(
                                 'px-3 py-2 text-sm font-medium rounded-lg transition-colors',
-                                url.startsWith('/portfolio')
+                                isPathActive(url, '/portfolio')
                                     ? 'text-amber-500 font-semibold'
                                     : 'text-slate-700 hover:text-amber-500 dark:text-slate-300 dark:hover:text-amber-400'
                             )}
@@ -181,7 +182,7 @@ export function Navbar() {
                             href="/about"
                             className={cn(
                                 'px-3 py-2 text-sm font-medium rounded-lg transition-colors',
-                                url.startsWith('/about')
+                                isPathActive(url, '/about')
                                     ? 'text-amber-500 font-semibold'
                                     : 'text-slate-700 hover:text-amber-500 dark:text-slate-300 dark:hover:text-amber-400'
                             )}
@@ -193,7 +194,7 @@ export function Navbar() {
                             href="/blog"
                             className={cn(
                                 'px-3 py-2 text-sm font-medium rounded-lg transition-colors',
-                                url.startsWith('/blog')
+                                isPathActive(url, '/blog')
                                     ? 'text-amber-500 font-semibold'
                                     : 'text-slate-700 hover:text-amber-500 dark:text-slate-300 dark:hover:text-amber-400'
                             )}
@@ -205,7 +206,7 @@ export function Navbar() {
                             href="/careers"
                             className={cn(
                                 'px-3 py-2 text-sm font-medium rounded-lg transition-colors',
-                                url.startsWith('/careers')
+                                isPathActive(url, '/careers')
                                     ? 'text-amber-500 font-semibold'
                                     : 'text-slate-700 hover:text-amber-500 dark:text-slate-300 dark:hover:text-amber-400'
                             )}
@@ -217,7 +218,7 @@ export function Navbar() {
                             href="/contact"
                             className={cn(
                                 'px-3 py-2 text-sm font-medium rounded-lg transition-colors',
-                                url.startsWith('/contact')
+                                isPathActive(url, '/contact')
                                     ? 'text-amber-500 font-semibold'
                                     : 'text-slate-700 hover:text-amber-500 dark:text-slate-300 dark:hover:text-amber-400'
                             )}

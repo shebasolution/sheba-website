@@ -63,6 +63,12 @@
         })();
     </script>
 
+    <!-- Subfolder & Base URL runtime resolution -->
+    <script>
+        window.__BASE_PATH__ = "{{ rtrim(request()->getBaseUrl(), '/') }}";
+        window.__BASE_URL__ = "{{ rtrim(url('/'), '/') }}";
+    </script>
+
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.tsx'])
     @inertiaHead

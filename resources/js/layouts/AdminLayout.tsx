@@ -4,6 +4,7 @@ import { Logo } from '@/components/shared/Logo';
 import { ThemeToggle } from '@/components/public/ThemeToggle';
 import { PageProps } from '@/types';
 import { cn } from '@/lib/utils';
+import { isPathActive } from '@/lib/url';
 import {
     LayoutDashboard,
     Inbox,
@@ -78,7 +79,7 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
                 <nav className="flex-1 px-3 space-y-1">
                     {navigation.map((item) => {
                         const Icon = item.icon;
-                        const isActive = url.startsWith(item.href);
+                        const isActive = isPathActive(url, item.href);
                         return (
                             <Link
                                 key={item.name}
@@ -235,7 +236,7 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
             <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-[#0b0f1d]/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 grid grid-cols-4 py-2 px-1">
                 {mobileBottomTabs.map((tab) => {
                     const Icon = tab.icon;
-                    const isActive = url.startsWith(tab.href);
+                    const isActive = isPathActive(url, tab.href);
                     return (
                         <Link
                             key={tab.name}
