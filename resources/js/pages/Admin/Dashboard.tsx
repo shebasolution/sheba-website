@@ -39,12 +39,21 @@ interface DashboardMetrics {
 }
 
 interface DashboardProps {
-    metrics: DashboardMetrics;
-    recentLeads: Lead[];
-    leadsChart: Array<{ month: string; leads: number; quotes: number }>;
+    metrics?: DashboardMetrics;
+    recentLeads?: Lead[];
+    leadsChart?: Array<{ month: string; leads: number; quotes: number }>;
 }
 
-export default function Dashboard({ metrics, recentLeads, leadsChart }: DashboardProps) {
+export default function Dashboard({ metrics, recentLeads = [], leadsChart = [] }: DashboardProps) {
+    const safeMetrics = metrics ?? {
+        totalLeads: 0,
+        newLeads: 0,
+        totalQuotes: 0,
+        totalServices: 0,
+        totalProjects: 0,
+        totalPosts: 0,
+    };
+
     const statusBadges: Record<string, { label: string; variant: 'default' | 'outline' | 'secondary' }> = {
         new: { label: 'New', variant: 'default' },
         contacted: { label: 'Contacted', variant: 'secondary' },
@@ -62,7 +71,7 @@ export default function Dashboard({ metrics, recentLeads, leadsChart }: Dashboar
                     <Link href="/admin/leads?status=new">
                         <Button size="sm">
                             <Inbox className="w-4 h-4 mr-1.5" />
-                            View New Leads ({metrics.newLeads})
+                            View New Leads ({safeMetrics.newLeads})
                         </Button>
                     </Link>
                 </div>
@@ -80,11 +89,11 @@ export default function Dashboard({ metrics, recentLeads, leadsChart }: Dashboar
                         </div>
                     </div>
                     <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-                        {metrics.totalLeads}
+                        {safeMetrics.totalLeads}
                     </div>
                     <div className="flex items-center gap-1 text-[11px] text-emerald-500 font-medium">
                         <TrendingUp className="w-3.5 h-3.5" />
-                        <span>+{metrics.newLeads} new awaiting review</span>
+                        <span>+{safeMetrics.newLeads} new awaiting review</span>
                     </div>
                 </Card>
 
@@ -96,7 +105,7 @@ export default function Dashboard({ metrics, recentLeads, leadsChart }: Dashboar
                         </div>
                     </div>
                     <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-                        {metrics.totalQuotes}
+                        {safeMetrics.totalQuotes}
                     </div>
                     <div className="text-[11px] text-slate-500">
                         Calculated via Quote Wizard
@@ -111,7 +120,7 @@ export default function Dashboard({ metrics, recentLeads, leadsChart }: Dashboar
                         </div>
                     </div>
                     <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-                        {metrics.totalServices}
+                        {safeMetrics.totalServices}
                     </div>
                     <div className="text-[11px] text-slate-500">
                         Public Enterprise Capabilities
@@ -126,10 +135,10 @@ export default function Dashboard({ metrics, recentLeads, leadsChart }: Dashboar
                         </div>
                     </div>
                     <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-                        {metrics.totalProjects + metrics.totalPosts}
+                        {safeMetrics.totalProjects + safeMetrics.totalPosts}
                     </div>
                     <div className="text-[11px] text-slate-500">
-                        {metrics.totalProjects} Projects · {metrics.totalPosts} Posts
+                        {safeMetrics.totalProjects} Projects · {safeMetrics.totalPosts} Posts
                     </div>
                 </Card>
             </div>
@@ -274,8 +283,8 @@ export default function Dashboard({ metrics, recentLeads, leadsChart }: Dashboar
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                            {recentLeads && recentLeads.length > 0 ? (
-                                recentLeads.map((lead) => (
+                            {recentLeads.length > 0 ? (
+                                recentLeads.map((lead: Lead) => (
                                     <tr key={lead.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                                         <td className="px-5 py-3.5">
                                             <div className="font-bold text-slate-900 dark:text-white">

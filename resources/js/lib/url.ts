@@ -19,9 +19,9 @@ export function toUrl(path: string): string {
     return base ? `${base}${cleanPath}` : cleanPath;
 }
 
-export function isPathActive(currentUrl: string, targetPath: string, exact: boolean = false): boolean {
+export function isPathActive(currentUrl?: string | null, targetPath: string = '/', exact: boolean = false): boolean {
     const base = getBasePath();
-    let normalizedCurrent = currentUrl;
+    let normalizedCurrent = currentUrl || (typeof window !== 'undefined' ? window.location.pathname : '/');
     if (base && normalizedCurrent.startsWith(base)) {
         normalizedCurrent = normalizedCurrent.substring(base.length) || '/';
     }

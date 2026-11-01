@@ -34,7 +34,8 @@ interface AdminLayoutProps {
 }
 
 export function AdminLayout({ children, title, subtitle, action }: AdminLayoutProps) {
-    const { auth, flash, url } = usePage<PageProps>().props;
+    const { props, url } = usePage<PageProps>();
+    const { auth, flash } = props;
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     const navigation = [

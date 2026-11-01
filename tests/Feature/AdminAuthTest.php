@@ -41,4 +41,12 @@ class AdminAuthTest extends TestCase
         $response = $this->get('/admin/dashboard');
         $response->assertRedirect(route('login'));
     }
+
+    public function test_admin_can_view_dashboard(): void
+    {
+        $user = User::where('email', 'admin@shebasolution.com')->first();
+        $response = $this->actingAs($user)->get('/admin/dashboard');
+        $response->assertStatus(200);
+        $response->assertInertia(fn ($page) => $page->component('Admin/Dashboard'));
+    }
 }
