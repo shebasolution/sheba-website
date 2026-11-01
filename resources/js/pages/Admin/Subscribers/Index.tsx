@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Download, Mail, Bell, CheckCircle2 } from 'lucide-react';
+import { toUrl } from '@/lib/url';
 
 interface Subscriber {
     id: number;
@@ -23,16 +24,17 @@ interface PaginatedSubscribers {
 }
 
 interface SubscribersProps {
-    subscribers: PaginatedSubscribers;
+    subscribers?: PaginatedSubscribers;
 }
 
-export default function Index({ subscribers }: SubscribersProps) {
+export default function Index({ subscribers = { data: [], current_page: 1, last_page: 1, prev_page_url: null, next_page_url: null, total: 0 } }: SubscribersProps) {
+    const subscriberList = subscribers?.data ?? [];
     return (
         <AdminLayout
             title="Newsletter & Engineering Dispatch Subscribers"
             subtitle="Audience enrolled in technical research reports, Agentic AI updates, and announcements."
             action={
-                <a href="/admin/subscribers/export/csv" download>
+                <a href={toUrl('/admin/subscribers/export/csv')} download>
                     <Button variant="outline" size="sm">
                         <Download className="w-4 h-4 mr-1.5" />
                         Export CSV
@@ -53,8 +55,8 @@ export default function Index({ subscribers }: SubscribersProps) {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                            {subscribers.data.length > 0 ? (
-                                subscribers.data.map((s) => (
+                            {subscriberList.length > 0 ? (
+                                subscriberList.map((s) => (
                                     <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                                         <td className="px-5 py-3.5 font-bold text-slate-900 dark:text-white flex items-center gap-2">
                                             <Mail className="w-3.5 h-3.5 text-amber-500" />

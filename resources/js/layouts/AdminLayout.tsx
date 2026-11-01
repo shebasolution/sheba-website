@@ -49,6 +49,7 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
         { name: 'Clients & Logos', href: '/admin/clients', icon: UserCheck },
         { name: 'Media Library', href: '/admin/media', icon: Image },
         { name: 'FAQs', href: '/admin/faqs', icon: HelpCircle },
+        { name: 'Team Members', href: '/admin/team', icon: Users },
         { name: 'Subscribers', href: '/admin/subscribers', icon: Bell },
         { name: 'Users & Roles', href: '/admin/users', icon: Users },
         { name: 'Activity Log', href: '/admin/activity-log', icon: Activity },
@@ -161,7 +162,7 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
                         <nav className="space-y-1">
                             {navigation.map((item) => {
                                 const Icon = item.icon;
-                                const isActive = url.startsWith(item.href);
+                                const isActive = isPathActive(url, item.href);
                                 return (
                                     <Link
                                         key={item.name}

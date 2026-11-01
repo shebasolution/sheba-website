@@ -9,10 +9,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Plus, Trash2, Save, X, Users, Globe, ExternalLink } from 'lucide-react';
 
 interface TeamProps {
-    team: TeamMember[];
+    team?: TeamMember[];
 }
 
-export default function Index({ team }: TeamProps) {
+export default function Index({ team = [] }: TeamProps) {
+    const teamList = team ?? [];
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const { data, setData, post, reset, errors } = useForm({
@@ -54,11 +55,11 @@ export default function Index({ team }: TeamProps) {
             <Head title="Team CMS - Sheba Admin" />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {team.map((m) => (
+                {teamList.map((m) => (
                     <Card key={m.id} className="p-6 flex flex-col justify-between space-y-4 hover:border-amber-500/40 transition">
                         <div className="space-y-3">
                             <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-500 font-bold flex items-center justify-center text-lg">
-                                {m.name.charAt(0)}
+                                {m.name ? m.name.charAt(0) : '?'}
                             </div>
 
                             <div>

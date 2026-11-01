@@ -18,12 +18,14 @@ import {
     Save,
     Sparkles,
 } from 'lucide-react';
+import { toUrl } from '@/lib/url';
 
 interface ServicesProps {
-    services: Service[];
+    services?: Service[];
 }
 
-export default function Index({ services }: ServicesProps) {
+export default function Index({ services = [] }: ServicesProps) {
+    const serviceList = services ?? [];
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingService, setEditingService] = useState<Service | null>(null);
 
@@ -105,7 +107,7 @@ export default function Index({ services }: ServicesProps) {
             <Head title="Services CMS - Sheba Admin" />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {services.map((service) => (
+                {serviceList.map((service) => (
                     <Card
                         key={service.id}
                         className="p-6 flex flex-col justify-between hover:border-amber-500/40 transition group"
@@ -155,7 +157,7 @@ export default function Index({ services }: ServicesProps) {
 
                         <div className="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
                             <a
-                                href={`/services/${service.slug}`}
+                                href={toUrl(`/services/${service.slug}`)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-xs text-slate-500 hover:text-amber-500 inline-flex items-center gap-1"

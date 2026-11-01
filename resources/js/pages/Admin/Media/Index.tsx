@@ -23,10 +23,11 @@ interface MediaItem {
 }
 
 interface MediaProps {
-    media: MediaItem[];
+    media?: MediaItem[];
 }
 
-export default function Index({ media }: MediaProps) {
+export default function Index({ media = [] }: MediaProps) {
+    const mediaList = media ?? [];
     const [copiedName, setCopiedName] = useState<string | null>(null);
 
     const { data, setData, post, processing, reset, errors } = useForm<{
@@ -95,14 +96,14 @@ export default function Index({ media }: MediaProps) {
             </Card>
 
             {/* Media Grid */}
-            {media.length === 0 ? (
+            {mediaList.length === 0 ? (
                 <div className="text-center py-16">
                     <ImageIcon className="w-12 h-12 text-slate-400 mx-auto mb-3" />
                     <p className="text-slate-500 text-sm">No uploaded media files yet.</p>
                 </div>
             ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {media.map((item) => (
+                    {mediaList.map((item) => (
                         <Card key={item.name} className="overflow-hidden flex flex-col justify-between group">
                             <div className="aspect-square bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden relative">
                                 {item.name.match(/\.(jpg|jpeg|png|webp|svg)$/i) ? (

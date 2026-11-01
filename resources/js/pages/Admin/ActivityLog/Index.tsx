@@ -27,10 +27,11 @@ interface PaginatedActivities {
 }
 
 interface ActivityLogProps {
-    activities: PaginatedActivities;
+    activities?: PaginatedActivities;
 }
 
-export default function Index({ activities }: ActivityLogProps) {
+export default function Index({ activities = { data: [], current_page: 1, last_page: 1, prev_page_url: null, next_page_url: null, total: 0 } }: ActivityLogProps) {
+    const activityList = activities?.data ?? [];
     return (
         <AdminLayout
             title="System Audit & Activity Trail"
@@ -50,8 +51,8 @@ export default function Index({ activities }: ActivityLogProps) {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                            {activities.data.length > 0 ? (
-                                activities.data.map((a) => (
+                            {activityList.length > 0 ? (
+                                activityList.map((a) => (
                                     <tr key={a.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                                         <td className="px-5 py-3.5">
                                             <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2">

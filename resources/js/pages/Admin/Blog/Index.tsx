@@ -17,6 +17,7 @@ import {
     Clock,
     FileText,
 } from 'lucide-react';
+import { toUrl } from '@/lib/url';
 
 interface PaginatedPosts {
     data: Post[];
@@ -27,10 +28,11 @@ interface PaginatedPosts {
 }
 
 interface BlogProps {
-    posts: PaginatedPosts;
+    posts?: PaginatedPosts;
 }
 
-export default function Index({ posts }: BlogProps) {
+export default function Index({ posts = { data: [], current_page: 1, last_page: 1, prev_page_url: null, next_page_url: null } }: BlogProps) {
+    const postList = posts?.data ?? [];
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingPost, setEditingPost] = useState<Post | null>(null);
 
@@ -115,7 +117,7 @@ export default function Index({ posts }: BlogProps) {
             <Head title="Blog CMS - Sheba Admin" />
 
             <div className="space-y-4">
-                {posts.data.map((p) => (
+                {postList.map((p) => (
                     <Card key={p.id} className="p-5 hover:border-amber-500/40 transition">
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div className="space-y-2">
@@ -143,7 +145,7 @@ export default function Index({ posts }: BlogProps) {
 
                             <div className="flex items-center gap-2 self-end md:self-center">
                                 <a
-                                    href={`/blog/${p.slug}`}
+                                    href={toUrl(`/blog/${p.slug}`)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="p-2 rounded-lg text-slate-400 hover:text-amber-500"

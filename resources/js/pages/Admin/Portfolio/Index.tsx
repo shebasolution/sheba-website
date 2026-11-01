@@ -18,12 +18,14 @@ import {
     Star,
     ExternalLink,
 } from 'lucide-react';
+import { toUrl } from '@/lib/url';
 
 interface PortfolioProps {
-    projects: Project[];
+    projects?: Project[];
 }
 
-export default function Index({ projects }: PortfolioProps) {
+export default function Index({ projects = [] }: PortfolioProps) {
+    const projectList = projects ?? [];
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingProject, setEditingProject] = useState<Project | null>(null);
 
@@ -114,7 +116,7 @@ export default function Index({ projects }: PortfolioProps) {
             <Head title="Portfolio CMS - Sheba Admin" />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {projects.map((project) => (
+                {projectList.map((project) => (
                     <Card
                         key={project.id}
                         className="p-6 flex flex-col justify-between hover:border-amber-500/40 transition group"
@@ -160,7 +162,7 @@ export default function Index({ projects }: PortfolioProps) {
 
                         <div className="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
                             <a
-                                href={`/portfolio/${project.slug}`}
+                                href={toUrl(`/portfolio/${project.slug}`)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-xs text-slate-500 hover:text-amber-500 inline-flex items-center gap-1"

@@ -10,10 +10,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Plus, Trash2, Star, Save, X, MessageSquareQuote } from 'lucide-react';
 
 interface TestimonialsProps {
-    testimonials: Testimonial[];
+    testimonials?: Testimonial[];
 }
 
-export default function Index({ testimonials }: TestimonialsProps) {
+export default function Index({ testimonials = [] }: TestimonialsProps) {
+    const testimonialList = testimonials ?? [];
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const { data, setData, post, reset, errors } = useForm({
@@ -55,7 +56,7 @@ export default function Index({ testimonials }: TestimonialsProps) {
             <Head title="Testimonials - Sheba Admin" />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {testimonials.map((t) => (
+                {testimonialList.map((t) => (
                     <Card key={t.id} className="p-6 flex flex-col justify-between space-y-4 hover:border-amber-500/40 transition">
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">

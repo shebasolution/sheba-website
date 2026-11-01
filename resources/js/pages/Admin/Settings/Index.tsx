@@ -8,22 +8,23 @@ import { Textarea } from '@/components/ui/textarea';
 import { Save, Settings, Bot, Shield, Globe, Mail, Phone, MessageSquare } from 'lucide-react';
 
 interface SettingsProps {
-    settings: Record<string, string>;
+    settings?: Record<string, string>;
 }
 
-export default function Index({ settings }: SettingsProps) {
+export default function Index({ settings = {} }: SettingsProps) {
+    const s = settings ?? {};
     const { data, setData, post, processing } = useForm({
-        company_name: settings.company_name || 'Sheba Solutions',
-        contact_email: settings.contact_email || 'contact@shebasolutions.com',
-        contact_phone: settings.contact_phone || '+251 911 000 000',
-        contact_whatsapp: settings.contact_whatsapp || '+251 911 000 000',
-        office_address: settings.office_address || 'Bole Sub-City, Addis Ababa, Ethiopia',
-        seo_meta_title: settings.seo_meta_title || 'Sheba Solutions | Intelligent Software & Agentic AI',
+        company_name: s.company_name || 'Sheba Solutions',
+        contact_email: s.contact_email || 'contact@shebasolutions.com',
+        contact_phone: s.contact_phone || '+251 911 000 000',
+        contact_whatsapp: s.contact_whatsapp || '+251 911 000 000',
+        office_address: s.office_address || 'Bole Sub-City, Addis Ababa, Ethiopia',
+        seo_meta_title: s.seo_meta_title || 'Sheba Solutions | Intelligent Software & Agentic AI',
         seo_meta_description:
-            settings.seo_meta_description ||
+            s.seo_meta_description ||
             'We build enterprise ERP platforms, bespoke software, and autonomous Agentic AI systems.',
         ai_system_prompt:
-            settings.ai_system_prompt ||
+            s.ai_system_prompt ||
             'You are Sheba AI, the lead architectural consultant for Sheba Solutions. You guide clients toward high-impact enterprise software and collect lead information.',
     });
 

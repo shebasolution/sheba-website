@@ -9,11 +9,12 @@ import { Input } from '@/components/ui/input';
 import { Plus, Trash2, Users, ShieldCheck, KeyRound, Save, X } from 'lucide-react';
 
 interface UsersProps {
-    users: User[];
-    roles: Array<{ id: number; name: string }>;
+    users?: User[];
+    roles?: Array<{ id: number; name: string }>;
 }
 
-export default function Index({ users, roles }: UsersProps) {
+export default function Index({ users = [], roles = [] }: UsersProps) {
+    const userList = users ?? [];
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const { data, setData, post, reset, errors } = useForm({
@@ -65,7 +66,7 @@ export default function Index({ users, roles }: UsersProps) {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                            {users.map((u) => (
+                            {userList.map((u) => (
                                 <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                                     <td className="px-5 py-3.5">
                                         <div className="font-bold text-slate-900 dark:text-white">
@@ -76,7 +77,7 @@ export default function Index({ users, roles }: UsersProps) {
 
                                     <td className="px-5 py-3.5">
                                         <Badge variant="outline" className="capitalize text-[10px] font-mono">
-                                            {u.role.replace('_', ' ')}
+                                            {(u.role || 'admin').replace('_', ' ')}
                                         </Badge>
                                     </td>
 

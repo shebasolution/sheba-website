@@ -13,11 +13,11 @@ interface PageBlocksProps {
     blocks: PageBlock[];
 }
 
-export default function Index({ blocks }: PageBlocksProps) {
+export default function Index({ blocks = [] }: PageBlocksProps) {
     const [editingBlocks, setEditingBlocks] = useState<Record<number, any>>(() => {
         const initial: Record<number, any> = {};
-        blocks.forEach((b) => {
-            initial[b.id] = { ...b.content };
+        (blocks ?? []).forEach((b) => {
+            initial[b.id] = { ...(b?.content ?? {}) };
         });
         return initial;
     });
@@ -54,7 +54,7 @@ export default function Index({ blocks }: PageBlocksProps) {
             <Head title="Page Blocks - Sheba Admin" />
 
             <div className="space-y-6 max-w-4xl">
-                {blocks.map((block) => (
+                {(blocks ?? []).map((block) => (
                     <Card key={block.id} className="p-6 space-y-4">
                         <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                             <div>

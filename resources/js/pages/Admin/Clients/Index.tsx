@@ -9,10 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Plus, Trash2, Globe, Save, X, ExternalLink } from 'lucide-react';
 
 interface ClientsProps {
-    clients: ClientLogo[];
+    clients?: ClientLogo[];
 }
 
-export default function Index({ clients }: ClientsProps) {
+export default function Index({ clients = [] }: ClientsProps) {
+    const clientList = clients ?? [];
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const { data, setData, post, reset, errors } = useForm({
@@ -52,7 +53,7 @@ export default function Index({ clients }: ClientsProps) {
             <Head title="Clients - Sheba Admin" />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {clients.map((c) => (
+                {clientList.map((c) => (
                     <Card key={c.id} className="p-4 flex items-center justify-between hover:border-amber-500/40 transition">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 font-bold flex items-center justify-center">

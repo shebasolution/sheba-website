@@ -10,10 +10,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Plus, Trash2, HelpCircle, Save, X } from 'lucide-react';
 
 interface FaqsProps {
-    faqs: FaqItem[];
+    faqs?: FaqItem[];
 }
 
-export default function Index({ faqs }: FaqsProps) {
+export default function Index({ faqs = [] }: FaqsProps) {
+    const faqList = faqs ?? [];
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const { data, setData, post, reset, errors } = useForm({
@@ -53,7 +54,7 @@ export default function Index({ faqs }: FaqsProps) {
             <Head title="FAQs CMS - Sheba Admin" />
 
             <div className="space-y-4 max-w-4xl">
-                {faqs.map((f) => (
+                {faqList.map((f) => (
                     <Card key={f.id} className="p-5 flex items-start justify-between gap-4 hover:border-amber-500/40 transition">
                         <div className="space-y-2">
                             <div className="flex items-center gap-2">

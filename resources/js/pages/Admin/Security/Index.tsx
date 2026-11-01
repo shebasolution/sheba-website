@@ -29,15 +29,16 @@ interface SecurityProps {
     has2fa: boolean;
     qrCodeSvg: string | null;
     secretKey: string | null;
-    activeSessions: ActiveSession[];
+    activeSessions?: ActiveSession[];
 }
 
 export default function Index({
     has2fa,
     qrCodeSvg,
     secretKey,
-    activeSessions,
+    activeSessions = [],
 }: SecurityProps) {
+    const sessionList = activeSessions ?? [];
     const [confirmCode, setConfirmCode] = useState('');
     const [disablePassword, setDisablePassword] = useState('');
     const [logoutPassword, setLogoutPassword] = useState('');
@@ -267,7 +268,7 @@ export default function Index({
                     </div>
 
                     <div className="space-y-3">
-                        {activeSessions.map((session, idx) => (
+                        {sessionList.map((session, idx) => (
                             <div
                                 key={idx}
                                 className="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between"

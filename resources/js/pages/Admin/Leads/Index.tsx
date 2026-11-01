@@ -24,6 +24,7 @@ import {
     Plus,
     Send,
 } from 'lucide-react';
+import { toUrl } from '@/lib/url';
 
 interface PaginatedLeads {
     data: Lead[];
@@ -35,13 +36,13 @@ interface PaginatedLeads {
 }
 
 interface LeadsIndexProps {
-    leads: PaginatedLeads;
-    allLeads: Lead[];
-    users: User[];
-    filters: {
-        status: string;
-        type: string;
-        view: string;
+    leads?: PaginatedLeads;
+    allLeads?: Lead[];
+    users?: User[];
+    filters?: {
+        status?: string;
+        type?: string;
+        view?: string;
     };
 }
 
@@ -53,9 +54,14 @@ const pipelineStages = [
     { key: 'lost', label: 'Archived / Lost', color: 'border-t-slate-500' },
 ];
 
-export default function Index({ leads, allLeads, users, filters }: LeadsIndexProps) {
+export default function Index({ leads, allLeads, users = [], filters = { status: '', type: '', view: 'table' } }: LeadsIndexProps) {
+    const safeLeads = leads?.data ?? [];
+    const safeAllLeads = allLeads ?? safeLeads;
+    const safeUsers = users ?? [];
+    const safeFilters = filters ?? { status: '', type: '', view: 'table' };
+
     const [viewMode, setViewMode] = useState<'table' | 'kanban'>(
-        (filters.view as 'table' | 'kanban') || 'table'
+        (safeFilters.view as 'table' | 'kanban') || 'table'
     );
     const [activeLead, setActiveLead] = useState<Lead | null>(null);
     const [noteText, setNoteText] = useState('');
@@ -110,7 +116,7 @@ export default function Index({ leads, allLeads, users, filters }: LeadsIndexPro
             subtitle="Manage incoming inquiries, assign sales engineers, and track quotes to close."
             action={
                 <div className="flex items-center gap-2">
-                    <a href="/admin/leads/export/csv" download>
+                    <a href={toUrl('/admin/leads/export/csv')} download>
                         <Button variant="outline" size="sm" className="text-xs">
                             <Download className="w-4 h-4 mr-1.5" />
                             Export CSV
@@ -126,8 +132,8 @@ export default function Index({ leads, allLeads, users, filters }: LeadsIndexPro
                 <div className="flex flex-wrap items-center gap-2">
                     <select
                         className="px-3 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200"
-                        value={filters.status}
-                        onChange={(e) => handleFilterChange(e.target.value, filters.type)}
+                        value={safeFilters.status || 'all'}
+                        onChange={(e) => handleFilterChange(e.target.value, safeFilters.type || 'all')}
                     >
                         <option value="all">All Statuses</option>
                         <option value="new">New</option>
@@ -139,8 +145,8 @@ export default function Index({ leads, allLeads, users, filters }: LeadsIndexPro
 
                     <select
                         className="px-3 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200"
-                        value={filters.type}
-                        onChange={(e) => handleFilterChange(filters.status, e.target.value)}
+                        value={safeFilters.type || 'all'}
+                        onChange={(e) => handleFilterChange(safeFilters.status || 'all', e.target.value)}
                     >
                         <option value="all">All Inquiries</option>
                         <option value="contact">Contact Forms</option>
@@ -192,8 +198,8 @@ export default function Index({ leads, allLeads, users, filters }: LeadsIndexPro
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                                {leads.data.length > 0 ? (
-                                    leads.data.map((lead) => (
+                                {safeLeads.length > 0 ? (
+                                    safeLeads.map((lead) => (
                                         <tr key={lead.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                                             <td className="px-5 py-3.5">
                                                 <div className="font-bold text-slate-900 dark:text-white">
@@ -285,16 +291,16 @@ export default function Index({ leads, allLeads, users, filters }: LeadsIndexPro
                     </div>
 
                     {/* Pagination */}
-                    {leads.last_page > 1 && (
+                    {(leads?.last_page ?? 0) > 1 && (
                         <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
-                            <span className="text-slate-500">Total {leads.total} inquiries recorded</span>
+                            <span className="text-slate-500">Total {leads?.total ?? 0} inquiries recorded</span>
                             <div className="flex gap-2">
-                                {leads.prev_page_url && (
+                                {leads?.prev_page_url && (
                                     <Link href={leads.prev_page_url}>
                                         <Button variant="outline" size="sm">Previous</Button>
                                     </Link>
                                 )}
-                                {leads.next_page_url && (
+                                {leads?.next_page_url && (
                                     <Link href={leads.next_page_url}>
                                         <Button variant="outline" size="sm">Next</Button>
                                     </Link>
@@ -309,7 +315,7 @@ export default function Index({ leads, allLeads, users, filters }: LeadsIndexPro
             {viewMode === 'kanban' && (
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-4 overflow-x-auto pb-6">
                     {pipelineStages.map((stage) => {
-                        const stageLeads = allLeads.filter((l) => l.status === stage.key);
+                        const stageLeads = safeAllLeads.filter((l) => l.status === stage.key);
                         return (
                             <div key={stage.key} className="flex flex-col min-w-[240px]">
                                 <div className={`p-3 rounded-t-xl bg-slate-100 dark:bg-slate-900 border-t-4 ${stage.color} flex items-center justify-between`}>
