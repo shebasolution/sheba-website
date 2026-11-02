@@ -14,7 +14,7 @@ export function ThemeToggle({ className }: { className?: string }) {
                 className={cn(
                     'flex h-7 w-7 items-center justify-center rounded-full transition-all cursor-pointer',
                     theme === 'light'
-                        ? 'bg-amber-500 text-slate-950 shadow-xs'
+                        ? 'bg-[var(--brand-primary,#f59e0b)] text-slate-950 shadow-xs font-bold'
                         : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                 )}
                 title="Light Mode"
@@ -28,7 +28,7 @@ export function ThemeToggle({ className }: { className?: string }) {
                 className={cn(
                     'flex h-7 w-7 items-center justify-center rounded-full transition-all cursor-pointer',
                     theme === 'dark'
-                        ? 'bg-amber-500 text-slate-950 shadow-xs'
+                        ? 'bg-[var(--brand-primary,#f59e0b)] text-slate-950 shadow-xs font-bold'
                         : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                 )}
                 title="Dark Mode"
@@ -42,7 +42,7 @@ export function ThemeToggle({ className }: { className?: string }) {
                 className={cn(
                     'flex h-7 w-7 items-center justify-center rounded-full transition-all cursor-pointer',
                     theme === 'system'
-                        ? 'bg-amber-500 text-slate-950 shadow-xs'
+                        ? 'bg-[var(--brand-primary,#f59e0b)] text-slate-950 shadow-xs font-bold'
                         : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                 )}
                 title="System Theme"

@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     asChild?: boolean;
-    variant?: 'default' | 'gold' | 'outline' | 'secondary' | 'ghost' | 'link' | 'danger';
+    variant?: 'default' | 'gold' | 'brand' | 'outline' | 'secondary' | 'ghost' | 'link' | 'danger';
     size?: 'default' | 'sm' | 'lg' | 'icon';
 }
 
@@ -14,11 +14,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
         const variantStyles = {
             default: 'bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 shadow-sm',
-            gold: 'bg-amber-500 text-slate-950 font-semibold hover:bg-amber-400 active:bg-amber-600 shadow-md hover:shadow-amber-500/25 transition-all',
+            gold: 'bg-[var(--brand-primary,#f59e0b)] text-slate-950 font-semibold hover:brightness-110 active:brightness-95 shadow-md shadow-[var(--brand-glow,rgba(245,158,11,0.25))] transition-all',
+            brand: 'bg-[var(--brand-primary,#f59e0b)] text-slate-950 font-semibold hover:brightness-110 active:brightness-95 shadow-md shadow-[var(--brand-glow,rgba(245,158,11,0.25))] transition-all',
             outline: 'border border-slate-300 dark:border-slate-700 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100',
             secondary: 'bg-slate-200 text-slate-900 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
             ghost: 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300',
-            link: 'text-amber-500 underline-offset-4 hover:underline p-0 h-auto',
+            link: 'text-[var(--brand-primary,#f59e0b)] underline-offset-4 hover:underline p-0 h-auto',
             danger: 'bg-red-600 text-white hover:bg-red-500 shadow-sm',
         };
 
@@ -32,7 +33,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         return (
             <Comp
                 className={cn(
-                    'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none',
+                    'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary,#f59e0b)] disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none',
                     variantStyles[variant],
                     sizeStyles[size],
                     className

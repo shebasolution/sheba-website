@@ -185,7 +185,11 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
                                 );
                             })}
                         </nav>
-                        <div className="mt-8 pt-4 border-t border-slate-200 dark:border-slate-800">
+                        <div className="mt-8 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                            <div className="flex items-center justify-between px-1">
+                                <span className="text-xs font-semibold text-slate-500">Theme</span>
+                                <ThemeToggle />
+                            </div>
                             <Link
                                 href="/admin/logout"
                                 method="post"

@@ -34,6 +34,9 @@
     --gold: #f59e0b;
     --gold-glow: rgba(245, 158, 11, 0.25);
     --cyan-glow: rgba(6, 182, 212, 0.25);
+
+    --brand-primary: #f59e0b;
+    --brand-glow: rgba(245, 158, 11, 0.25);
   }
 
   .dark {
@@ -68,10 +71,16 @@
     --gold: #f59e0b;
     --gold-glow: rgba(245, 158, 11, 0.35);
     --cyan-glow: rgba(6, 182, 212, 0.35);
+
+    --brand-primary: #f59e0b;
+    --brand-glow: rgba(245, 158, 11, 0.35);
   }
 }
 
 @theme {
+  --color-brand: var(--brand-primary, #f59e0b);
+  --color-brand-glow: var(--brand-glow, rgba(245, 158, 11, 0.35));
+
   --color-sheba-gold-50: #fffbeb;
   --color-sheba-gold-100: #fef3c7;
   --color-sheba-gold-200: #fde68a;

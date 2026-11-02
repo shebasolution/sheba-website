@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -62,6 +64,12 @@ class HandleInertiaRequests extends Middleware
                 'email' => env('CONTACT_EMAIL', 'contact@shebasolution.com'),
                 'whatsapp' => env('WHATSAPP_NUMBER', '+251911000000'),
                 'domain' => 'shebasolution.com',
+                'brand_color' => fn () => Schema::hasTable('settings')
+                    ? Setting::get('primary_brand_color', '#f59e0b')
+                    : '#f59e0b',
+                'default_theme' => fn () => Schema::hasTable('settings')
+                    ? Setting::get('default_theme', 'system')
+                    : 'system',
             ],
             'locale' => app()->getLocale(),
         ]);

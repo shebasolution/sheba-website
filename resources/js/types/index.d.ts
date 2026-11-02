@@ -227,6 +227,8 @@ export interface PageProps<T = Record<string, unknown>> {
         email: string;
         whatsapp: string;
         domain: string;
+        brand_color?: string;
+        default_theme?: string;
     };
     locale: string;
     [key: string]: any;

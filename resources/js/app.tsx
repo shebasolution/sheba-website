@@ -68,6 +68,15 @@ createInertiaApp({
             import.meta.glob('./pages/**/*.tsx')
         ),
     setup({ el, App, props }) {
+        if (typeof window !== 'undefined') {
+            const serverBrand = (props.initialPage.props as any)?.company?.brand_color;
+            const savedBrand = localStorage.getItem('sheba_brand_color');
+            const activeBrand = savedBrand || serverBrand;
+            if (activeBrand) {
+                document.documentElement.style.setProperty('--brand-primary', activeBrand);
+                document.documentElement.style.setProperty('--brand-glow', `${activeBrand}40`);
+            }
+        }
         const root = createRoot(el);
         root.render(<App {...props} />);
     },

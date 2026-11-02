@@ -324,6 +324,14 @@ export function Navbar() {
                     </div>
 
                     <div className="pt-6 space-y-3 pb-8">
+                        <div className="flex items-center justify-between py-2 border-y border-slate-200 dark:border-slate-800">
+                            <span className="text-xs font-semibold text-slate-500">Theme & Language</span>
+                            <div className="flex items-center gap-2">
+                                <ThemeToggle />
+                                <LanguageSwitcher />
+                            </div>
+                        </div>
+
                         <Button asChild variant="gold" size="lg" className="w-full">
                             <Link href="/quote" onClick={() => setIsOpen(false)}>
                                 <Sparkles className="h-4 w-4" />

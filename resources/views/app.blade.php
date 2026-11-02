@@ -48,16 +48,32 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Anti-FOUC inline theme script -->
+    <!-- Dynamic Branding & Anti-FOUC inline theme script -->
+    @php
+        $dbBrandColor = \Illuminate\Support\Facades\Schema::hasTable('settings') ? \App\Models\Setting::get('primary_brand_color', '#f59e0b') : '#f59e0b';
+        $dbDefaultTheme = \Illuminate\Support\Facades\Schema::hasTable('settings') ? \App\Models\Setting::get('default_theme', 'system') : 'system';
+    @endphp
+    <style id="sheba-brand-vars">
+        :root {
+            --brand-primary: {{ $dbBrandColor }};
+            --brand-glow: {{ $dbBrandColor }}40;
+        }
+    </style>
     <script>
         (function() {
             try {
-                const storedTheme = localStorage.getItem('sheba_theme');
+                const storedTheme = localStorage.getItem('sheba_theme') || '{{ $dbDefaultTheme }}';
                 const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (storedTheme === 'dark' || (!storedTheme && systemPrefersDark)) {
+                const isDark = storedTheme === 'dark' || ((!storedTheme || storedTheme === 'system') && systemPrefersDark);
+                if (isDark) {
                     document.documentElement.classList.add('dark');
                 } else {
                     document.documentElement.classList.remove('dark');
+                }
+                const savedBrand = localStorage.getItem('sheba_brand_color');
+                if (savedBrand) {
+                    document.documentElement.style.setProperty('--brand-primary', savedBrand);
+                    document.documentElement.style.setProperty('--brand-glow', savedBrand + '40');
                 }
             } catch (e) {}
         })();
