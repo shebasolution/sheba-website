@@ -24,6 +24,7 @@ import {
     UserCheck,
     Image,
     Bell,
+    Globe,
 } from 'lucide-react';
 
 interface AdminLayoutProps {
@@ -44,7 +45,7 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
         { name: 'Services CMS', href: '/admin/services', icon: Layers },
         { name: 'Portfolio CMS', href: '/admin/portfolio', icon: FolderKanban },
         { name: 'Blog & Articles', href: '/admin/blog', icon: FileText },
-        { name: 'Page Blocks', href: '/admin/pages', icon: Activity },
+        { name: 'Pages & Menus', href: '/admin/pages', icon: Globe },
         { name: 'Testimonials', href: '/admin/testimonials', icon: MessageSquareQuote },
         { name: 'Clients & Logos', href: '/admin/clients', icon: UserCheck },
         { name: 'Media Library', href: '/admin/media', icon: Image },

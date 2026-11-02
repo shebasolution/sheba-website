@@ -175,6 +175,41 @@ export interface PageBlock {
     content: Record<string, any>;
 }
 
+export interface PageItem {
+    id: number;
+    title: string;
+    slug: string;
+    subtitle?: string;
+    content?: string;
+    layout: string;
+    is_published: boolean;
+    is_system: boolean;
+    meta_title?: string;
+    meta_description?: string;
+    sort_order: number;
+    updated_at?: string;
+}
+
+export interface MenuItemType {
+    id: number;
+    menu_id: number;
+    parent_id?: number | null;
+    label: string;
+    url: string;
+    target: string;
+    badge?: string | null;
+    icon?: string | null;
+    sort_order: number;
+    is_active: boolean;
+}
+
+export interface MenuType {
+    id: number;
+    name: string;
+    location: string;
+    items?: MenuItemType[];
+}
+
 export interface PageProps<T = Record<string, unknown>> {
     auth: {
         user: User | null;

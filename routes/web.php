@@ -125,9 +125,17 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::put('/blog/{post}', [AdminPostController::class, 'update'])->name('blog.update');
     Route::delete('/blog/{post}', [AdminPostController::class, 'destroy'])->name('blog.destroy');
 
-    // Visual Page Blocks CMS
+    // Pages, Menus & Visual Section Blocks CMS
     Route::get('/pages', [PageBlockController::class, 'index'])->name('pages.index');
-    Route::put('/pages/{pageBlock}', [PageBlockController::class, 'update'])->name('pages.update');
+    Route::post('/pages', [PageBlockController::class, 'storePage'])->name('pages.store');
+    Route::put('/pages/page/{page}', [PageBlockController::class, 'updatePage'])->name('pages.page.update');
+    Route::delete('/pages/page/{page}', [PageBlockController::class, 'destroyPage'])->name('pages.destroy');
+    Route::put('/pages/blocks/{pageBlock}', [PageBlockController::class, 'update'])->name('pages.blocks.update');
+
+    // Navigation Menus
+    Route::post('/menus/{menu}/items', [PageBlockController::class, 'storeMenuItem'])->name('menus.items.store');
+    Route::put('/menus/items/{menuItem}', [PageBlockController::class, 'updateMenuItem'])->name('menus.items.update');
+    Route::delete('/menus/items/{menuItem}', [PageBlockController::class, 'destroyMenuItem'])->name('menus.items.destroy');
 
     // Testimonials
     Route::get('/testimonials', [AdminTestimonialController::class, 'index'])->name('testimonials.index');
