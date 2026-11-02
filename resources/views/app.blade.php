@@ -51,12 +51,15 @@
     <!-- Dynamic Branding & Anti-FOUC inline theme script -->
     @php
         $dbBrandColor = \Illuminate\Support\Facades\Schema::hasTable('settings') ? \App\Models\Setting::get('primary_brand_color', '#107f77') : '#107f77';
+        $dbBrandTextColor = \Illuminate\Support\Facades\Schema::hasTable('settings') ? \App\Models\Setting::get('primary_button_text_color', '#ffffff') : '#ffffff';
         $dbDefaultTheme = \Illuminate\Support\Facades\Schema::hasTable('settings') ? \App\Models\Setting::get('default_theme', 'system') : 'system';
     @endphp
     <style id="sheba-brand-vars">
         :root {
             --brand-primary: {{ $dbBrandColor }};
             --brand-glow: {{ $dbBrandColor }}40;
+            --brand-text: {{ $dbBrandTextColor }};
+            --brand-foreground: {{ $dbBrandTextColor }};
         }
     </style>
     <script>
@@ -67,8 +70,10 @@
                 const isDark = storedTheme === 'dark' || ((!storedTheme || storedTheme === 'system') && systemPrefersDark);
                 if (isDark) {
                     document.documentElement.classList.add('dark');
+                    document.documentElement.setAttribute('data-theme', 'dark');
                 } else {
                     document.documentElement.classList.remove('dark');
+                    document.documentElement.setAttribute('data-theme', 'light');
                 }
                 const activeBrand = localStorage.getItem('sheba_brand_color') || '{{ $dbBrandColor }}';
                 if (activeBrand) {
@@ -76,13 +81,16 @@
                     root.style.setProperty('--brand-primary', activeBrand);
                     root.style.setProperty('--brand-glow', activeBrand + '40');
 
+                    const savedTextColor = localStorage.getItem('sheba_brand_text_color') || '{{ $dbBrandTextColor }}';
                     const cleanHex = activeBrand.replace('#', '');
                     const r = parseInt(cleanHex.substring(0, 2), 16) || 0;
                     const g = parseInt(cleanHex.substring(2, 4), 16) || 0;
                     const b = parseInt(cleanHex.substring(4, 6), 16) || 0;
                     const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-                    const fg = yiq >= 140 ? '#0f172a' : '#ffffff';
-                    root.style.setProperty('--brand-foreground', fg);
+                    const autoFg = yiq >= 140 ? '#0f172a' : '#ffffff';
+                    const finalFg = savedTextColor || autoFg;
+                    root.style.setProperty('--brand-text', finalFg);
+                    root.style.setProperty('--brand-foreground', finalFg);
 
                     root.style.setProperty('--brand-50', 'color-mix(in srgb, ' + activeBrand + ' 10%, white)');
                     root.style.setProperty('--brand-100', 'color-mix(in srgb, ' + activeBrand + ' 20%, white)');

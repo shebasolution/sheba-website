@@ -5,7 +5,7 @@ import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import axios from 'axios';
 import { getBasePath } from './lib/url';
-import { applyBrandColorToDOM } from './hooks/useTheme';
+import { applyBrandColorToDOM, applyBrandTextColorToDOM } from './hooks/useTheme';
 
 declare global {
     interface Window {
@@ -74,6 +74,11 @@ createInertiaApp({
             const savedBrand = localStorage.getItem('sheba_brand_color');
             const activeBrand = savedBrand || serverBrand || '#107f77';
             applyBrandColorToDOM(activeBrand);
+
+            const serverText = (props.initialPage.props as any)?.company?.brand_text_color;
+            const savedText = localStorage.getItem('sheba_brand_text_color');
+            const activeText = savedText || serverText || '#ffffff';
+            applyBrandTextColorToDOM(activeText);
         }
         const root = createRoot(el);
         root.render(<App {...props} />);

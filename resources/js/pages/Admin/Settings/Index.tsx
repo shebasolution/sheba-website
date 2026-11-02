@@ -37,7 +37,7 @@ const BRAND_PRESETS = [
 
 export default function Index({ settings = {} }: SettingsProps) {
     const s = settings ?? {};
-    const { setBrandColor, theme, setTheme } = useTheme();
+    const { setBrandColor, brandTextColor, setBrandTextColor, theme, setTheme } = useTheme();
 
     const { data, setData, post, processing } = useForm({
         company_name: s.company_name || 'Sheba Solutions',
@@ -53,12 +53,18 @@ export default function Index({ settings = {} }: SettingsProps) {
             s.ai_system_prompt ||
             'You are Sheba AI, the lead architectural consultant for Sheba Solutions. You guide clients toward high-impact enterprise software and collect lead information.',
         primary_brand_color: s.primary_brand_color || '#107f77',
+        primary_button_text_color: s.primary_button_text_color || '#ffffff',
         default_theme: (s.default_theme as Theme) || 'system',
     });
 
     const handleSelectColor = (hex: string) => {
         setData('primary_brand_color', hex);
         setBrandColor(hex);
+    };
+
+    const handleSelectTextColor = (hex: string) => {
+        setData('primary_button_text_color', hex);
+        setBrandTextColor(hex);
     };
 
     const handleSelectTheme = (newTheme: Theme) => {
@@ -113,7 +119,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                                         }`}
                                     >
                                         <div
-                                            className="w-7 h-7 rounded-full flex items-center justify-center text-slate-950 font-bold shadow-sm shrink-0"
+                                            className="w-7 h-7 rounded-full flex items-center justify-center text-white font-bold shadow-sm shrink-0"
                                             style={{ backgroundColor: preset.hex }}
                                         >
                                             {isSelected && <Check className="w-4 h-4 text-white drop-shadow-md" />}
@@ -135,7 +141,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                     {/* Custom Hex Picker */}
                     <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-3">
                         <label className="text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                            Custom Color Picker:
+                            Custom Brand Color:
                         </label>
                         <div className="flex items-center gap-2">
                             <input
@@ -148,8 +154,60 @@ export default function Index({ settings = {} }: SettingsProps) {
                                 value={data.primary_brand_color}
                                 onChange={(e) => handleSelectColor(e.target.value)}
                                 className="w-32 font-mono text-xs uppercase"
-                                placeholder="#F59E0B"
+                                placeholder="#107F77"
                             />
+                        </div>
+                    </div>
+
+                    {/* Primary Button Text Color Selection */}
+                    <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                        <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">
+                            Primary Button Text Color
+                        </label>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <button
+                                type="button"
+                                onClick={() => handleSelectTextColor('#ffffff')}
+                                className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 cursor-pointer transition ${
+                                    data.primary_button_text_color.toLowerCase() === '#ffffff'
+                                        ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-500/10'
+                                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+                                }`}
+                            >
+                                <span className="w-4 h-4 rounded-full border border-slate-300 bg-white inline-block shrink-0 shadow-xs" />
+                                <span>Pure White (#FFFFFF)</span>
+                                {data.primary_button_text_color.toLowerCase() === '#ffffff' && <Check className="w-3.5 h-3.5 text-amber-500" />}
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => handleSelectTextColor('#0f172a')}
+                                className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 cursor-pointer transition ${
+                                    data.primary_button_text_color.toLowerCase() === '#0f172a'
+                                        ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-500/10'
+                                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+                                }`}
+                            >
+                                <span className="w-4 h-4 rounded-full bg-slate-900 inline-block shrink-0 shadow-xs" />
+                                <span>Obsidian Black (#0F172A)</span>
+                                {data.primary_button_text_color.toLowerCase() === '#0f172a' && <Check className="w-3.5 h-3.5 text-amber-500" />}
+                            </button>
+
+                            <div className="flex items-center gap-2 ml-auto sm:ml-0">
+                                <span className="text-xs text-slate-500 font-medium">Custom Text:</span>
+                                <input
+                                    type="color"
+                                    value={data.primary_button_text_color}
+                                    onChange={(e) => handleSelectTextColor(e.target.value)}
+                                    className="w-8 h-8 rounded-lg border border-slate-300 dark:border-slate-700 p-0.5 cursor-pointer bg-transparent"
+                                />
+                                <Input
+                                    value={data.primary_button_text_color}
+                                    onChange={(e) => handleSelectTextColor(e.target.value)}
+                                    className="w-28 font-mono text-xs uppercase"
+                                    placeholder="#FFFFFF"
+                                />
+                            </div>
                         </div>
                     </div>
 
@@ -217,8 +275,11 @@ export default function Index({ settings = {} }: SettingsProps) {
                         <div className="flex flex-wrap items-center gap-3">
                             <button
                                 type="button"
-                                className="px-4 py-2 rounded-lg font-semibold text-xs text-slate-950 shadow-sm transition"
-                                style={{ backgroundColor: data.primary_brand_color }}
+                                className="px-4 py-2 rounded-lg font-semibold text-xs shadow-md transition"
+                                style={{
+                                    backgroundColor: data.primary_brand_color,
+                                    color: data.primary_button_text_color,
+                                }}
                             >
                                 Primary Action Button
                             </button>

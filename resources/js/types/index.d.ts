@@ -228,6 +228,7 @@ export interface PageProps<T = Record<string, unknown>> {
         whatsapp: string;
         domain: string;
         brand_color?: string;
+        brand_text_color?: string;
         default_theme?: string;
     };
     locale: string;

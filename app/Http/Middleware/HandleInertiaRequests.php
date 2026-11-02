@@ -67,6 +67,9 @@ class HandleInertiaRequests extends Middleware
                 'brand_color' => fn () => Schema::hasTable('settings')
                     ? Setting::get('primary_brand_color', '#107f77')
                     : '#107f77',
+                'brand_text_color' => fn () => Schema::hasTable('settings')
+                    ? Setting::get('primary_button_text_color', '#ffffff')
+                    : '#ffffff',
                 'default_theme' => fn () => Schema::hasTable('settings')
                     ? Setting::get('default_theme', 'system')
                     : 'system',

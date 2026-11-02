@@ -673,6 +673,7 @@ class DatabaseSeeder extends Seeder
             'ai_assistant_enabled' => '1',
             'ai_system_prompt' => 'You are the intelligent Sheba Solutions AI Assistant. Help visitors understand our services (ERP, Custom Software, AI Engineering, Agentic AI, Cyber Security, Data Analytics), calculate project scope, capture leads, or offer human handoff to WhatsApp.',
             'primary_brand_color' => '#107f77',
+            'primary_button_text_color' => '#ffffff',
             'default_theme' => 'system',
         ];
 
