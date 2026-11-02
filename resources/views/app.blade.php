@@ -50,7 +50,7 @@
 
     <!-- Dynamic Branding & Anti-FOUC inline theme script -->
     @php
-        $dbBrandColor = \Illuminate\Support\Facades\Schema::hasTable('settings') ? \App\Models\Setting::get('primary_brand_color', '#f59e0b') : '#f59e0b';
+        $dbBrandColor = \Illuminate\Support\Facades\Schema::hasTable('settings') ? \App\Models\Setting::get('primary_brand_color', '#107f77') : '#107f77';
         $dbDefaultTheme = \Illuminate\Support\Facades\Schema::hasTable('settings') ? \App\Models\Setting::get('default_theme', 'system') : 'system';
     @endphp
     <style id="sheba-brand-vars">
@@ -70,10 +70,30 @@
                 } else {
                     document.documentElement.classList.remove('dark');
                 }
-                const savedBrand = localStorage.getItem('sheba_brand_color');
-                if (savedBrand) {
-                    document.documentElement.style.setProperty('--brand-primary', savedBrand);
-                    document.documentElement.style.setProperty('--brand-glow', savedBrand + '40');
+                const activeBrand = localStorage.getItem('sheba_brand_color') || '{{ $dbBrandColor }}';
+                if (activeBrand) {
+                    const root = document.documentElement;
+                    root.style.setProperty('--brand-primary', activeBrand);
+                    root.style.setProperty('--brand-glow', activeBrand + '40');
+
+                    const cleanHex = activeBrand.replace('#', '');
+                    const r = parseInt(cleanHex.substring(0, 2), 16) || 0;
+                    const g = parseInt(cleanHex.substring(2, 4), 16) || 0;
+                    const b = parseInt(cleanHex.substring(4, 6), 16) || 0;
+                    const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+                    const fg = yiq >= 140 ? '#0f172a' : '#ffffff';
+                    root.style.setProperty('--brand-foreground', fg);
+
+                    root.style.setProperty('--brand-50', 'color-mix(in srgb, ' + activeBrand + ' 10%, white)');
+                    root.style.setProperty('--brand-100', 'color-mix(in srgb, ' + activeBrand + ' 20%, white)');
+                    root.style.setProperty('--brand-200', 'color-mix(in srgb, ' + activeBrand + ' 35%, white)');
+                    root.style.setProperty('--brand-300', 'color-mix(in srgb, ' + activeBrand + ' 55%, white)');
+                    root.style.setProperty('--brand-400', 'color-mix(in srgb, ' + activeBrand + ' 75%, white)');
+                    root.style.setProperty('--brand-500', activeBrand);
+                    root.style.setProperty('--brand-600', 'color-mix(in srgb, ' + activeBrand + ' 85%, black)');
+                    root.style.setProperty('--brand-700', 'color-mix(in srgb, ' + activeBrand + ' 70%, black)');
+                    root.style.setProperty('--brand-800', 'color-mix(in srgb, ' + activeBrand + ' 50%, black)');
+                    root.style.setProperty('--brand-900', 'color-mix(in srgb, ' + activeBrand + ' 30%, black)');
                 }
             } catch (e) {}
         })();

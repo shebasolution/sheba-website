@@ -2,6 +2,32 @@ import { useEffect, useState } from 'react';
 
 export type Theme = 'light' | 'dark' | 'system';
 
+export function applyBrandColorToDOM(hex: string) {
+    if (typeof window === 'undefined' || !hex) return;
+    const root = document.documentElement;
+    root.style.setProperty('--brand-primary', hex);
+    root.style.setProperty('--brand-glow', `${hex}40`);
+
+    const cleanHex = hex.replace('#', '');
+    const r = parseInt(cleanHex.substring(0, 2), 16) || 0;
+    const g = parseInt(cleanHex.substring(2, 4), 16) || 0;
+    const b = parseInt(cleanHex.substring(4, 6), 16) || 0;
+    const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+    const fg = yiq >= 140 ? '#0f172a' : '#ffffff';
+    root.style.setProperty('--brand-foreground', fg);
+
+    root.style.setProperty('--brand-50', `color-mix(in srgb, ${hex} 10%, white)`);
+    root.style.setProperty('--brand-100', `color-mix(in srgb, ${hex} 20%, white)`);
+    root.style.setProperty('--brand-200', `color-mix(in srgb, ${hex} 35%, white)`);
+    root.style.setProperty('--brand-300', `color-mix(in srgb, ${hex} 55%, white)`);
+    root.style.setProperty('--brand-400', `color-mix(in srgb, ${hex} 75%, white)`);
+    root.style.setProperty('--brand-500', hex);
+    root.style.setProperty('--brand-600', `color-mix(in srgb, ${hex} 85%, black)`);
+    root.style.setProperty('--brand-700', `color-mix(in srgb, ${hex} 70%, black)`);
+    root.style.setProperty('--brand-800', `color-mix(in srgb, ${hex} 50%, black)`);
+    root.style.setProperty('--brand-900', `color-mix(in srgb, ${hex} 30%, black)`);
+}
+
 export function useTheme() {
     const [theme, setThemeState] = useState<Theme>(() => {
         if (typeof window !== 'undefined') {
@@ -22,7 +48,7 @@ export function useTheme() {
             const rootColor = getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim();
             if (rootColor) return rootColor;
         }
-        return '#f59e0b';
+        return '#107f77';
     });
 
     useEffect(() => {
@@ -62,18 +88,23 @@ export function useTheme() {
             const customEvent = e as CustomEvent<{ color: string }>;
             if (customEvent.detail?.color) {
                 setBrandColorState(customEvent.detail.color);
+                applyBrandColorToDOM(customEvent.detail.color);
             }
         };
 
         window.addEventListener('sheba:theme-change', handleCustomThemeEvent);
         window.addEventListener('sheba:brand-change', handleCustomBrandEvent);
 
+        if (brandColor) {
+            applyBrandColorToDOM(brandColor);
+        }
+
         return () => {
             mediaQuery.removeEventListener('change', mediaListener);
             window.removeEventListener('sheba:theme-change', handleCustomThemeEvent);
             window.removeEventListener('sheba:brand-change', handleCustomBrandEvent);
         };
-    }, [theme]);
+    }, [theme, brandColor]);
 
     const changeTheme = (newTheme: Theme) => {
         setThemeState(newTheme);
@@ -87,9 +118,9 @@ export function useTheme() {
     const changeBrandColor = (hex: string) => {
         setBrandColorState(hex);
         if (typeof window !== 'undefined') {
-            document.documentElement.style.setProperty('--brand-primary', hex);
-            document.documentElement.style.setProperty('--brand-glow', `${hex}40`);
+            applyBrandColorToDOM(hex);
             localStorage.setItem('sheba_brand_color', hex);
+            document.cookie = `sheba_brand_color=${hex};path=/;max-age=31536000;SameSite=Lax`;
             window.dispatchEvent(new CustomEvent('sheba:brand-change', { detail: { color: hex } }));
         }
     };

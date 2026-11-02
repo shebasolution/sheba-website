@@ -103,7 +103,7 @@ export default function Home({
                             {/* Main Title & Rotating Tagline */}
                             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
                                 We Engineer{' '}
-                                <span className="relative inline-block text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 dark:from-amber-400 dark:via-amber-300 dark:to-cyan-400">
+                                <span className="relative inline-block gold-gradient-text">
                                     {rotatingTaglines[taglineIndex]}
                                 </span>
                                 <br />
@@ -119,7 +119,7 @@ export default function Home({
                             {/* CTAs */}
                             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
                                 <Link href="/quote-calculator" className="w-full sm:w-auto">
-                                    <Button size="lg" className="w-full sm:w-auto group shadow-lg shadow-amber-500/20">
+                                    <Button size="lg" variant="gold" className="w-full sm:w-auto group">
                                         <Calculator className="w-4 h-4 mr-2" />
                                         Calculate Project Cost
                                         <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />

@@ -99,7 +99,7 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
                                     <span>{item.name}</span>
                                 </div>
                                 {item.badge && (
-                                    <span className="bg-amber-500 text-slate-950 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                                    <span className="bg-amber-500 text-[var(--brand-foreground,#ffffff)] text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                                         {item.badge}
                                     </span>
                                 )}

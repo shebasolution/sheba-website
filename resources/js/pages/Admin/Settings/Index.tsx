@@ -26,7 +26,8 @@ interface SettingsProps {
 }
 
 const BRAND_PRESETS = [
-    { name: 'Sheba Royal Gold', hex: '#f59e0b', desc: 'Default Royal Ethiopian Gold' },
+    { name: 'Sheba Deep Teal', hex: '#107f77', desc: 'Primary Enterprise Deep Teal Theme' },
+    { name: 'Sheba Royal Gold', hex: '#f59e0b', desc: 'Royal Ethiopian Gold' },
     { name: 'Cyberpunk Cyan', hex: '#06b6d4', desc: 'Modern High-Tech AI & Cloud' },
     { name: 'Emerald Systems', hex: '#10b981', desc: 'Resilient FinTech & Health' },
     { name: 'Imperial Sapphire', hex: '#3b82f6', desc: 'Enterprise Corporate Blue' },
@@ -51,7 +52,7 @@ export default function Index({ settings = {} }: SettingsProps) {
         ai_system_prompt:
             s.ai_system_prompt ||
             'You are Sheba AI, the lead architectural consultant for Sheba Solutions. You guide clients toward high-impact enterprise software and collect lead information.',
-        primary_brand_color: s.primary_brand_color || '#f59e0b',
+        primary_brand_color: s.primary_brand_color || '#107f77',
         default_theme: (s.default_theme as Theme) || 'system',
     });
 

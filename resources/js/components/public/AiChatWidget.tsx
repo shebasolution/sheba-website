@@ -98,7 +98,7 @@ export function AiChatWidget() {
                 <button
                     type="button"
                     onClick={() => setIsOpen(true)}
-                    className="flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold shadow-xl shadow-amber-500/25 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer"
+                    className="flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 text-[var(--brand-foreground,#ffffff)] font-bold shadow-xl shadow-[var(--brand-glow)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer"
                     aria-label="Open AI Assistant"
                 >
                     <Bot className="h-5 w-5" />
@@ -111,16 +111,16 @@ export function AiChatWidget() {
             {isOpen && (
                 <div className="fixed inset-x-4 bottom-20 sm:bottom-6 sm:right-6 sm:left-auto sm:w-[380px] h-[520px] max-h-[80vh] flex flex-col rounded-3xl border border-slate-200/90 dark:border-amber-500/30 bg-white dark:bg-[#0a0f1d] shadow-2xl backdrop-blur-2xl z-50 overflow-hidden">
                     {/* Header */}
-                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950">
+                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-amber-500 to-amber-600 text-[var(--brand-foreground,#ffffff)]">
                         <div className="flex items-center gap-2.5">
-                            <div className="h-9 w-9 rounded-full bg-slate-950 text-amber-500 flex items-center justify-center font-bold">
+                            <div className="h-9 w-9 rounded-full bg-black/20 text-[var(--brand-foreground,#ffffff)] flex items-center justify-center font-bold">
                                 <Sparkles className="h-5 w-5" />
                             </div>
                             <div>
-                                <h4 className="font-display font-bold text-sm leading-tight text-slate-950">
+                                <h4 className="font-display font-bold text-sm leading-tight text-[var(--brand-foreground,#ffffff)]">
                                     Sheba AI Assistant
                                 </h4>
-                                <span className="text-[10px] text-slate-900/80 font-medium">
+                                <span className="text-[10px] text-white/80 font-medium">
                                     Powered by Claude & Sheba Engineering
                                 </span>
                             </div>
@@ -128,7 +128,7 @@ export function AiChatWidget() {
                         <button
                             type="button"
                             onClick={() => setIsOpen(false)}
-                            className="p-1 rounded-full hover:bg-slate-950/15 text-slate-950 transition-colors"
+                            className="p-1 rounded-full hover:bg-black/20 text-[var(--brand-foreground,#ffffff)] transition-colors cursor-pointer"
                         >
                             <X className="h-5 w-5" />
                         </button>

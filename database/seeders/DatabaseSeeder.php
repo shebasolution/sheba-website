@@ -672,6 +672,8 @@ class DatabaseSeeder extends Seeder
             'meta_description_default' => 'Sheba Solutions builds enterprise software, custom ERPs, Agentic AI systems, and cyber security architectures for organizations in Africa and worldwide.',
             'ai_assistant_enabled' => '1',
             'ai_system_prompt' => 'You are the intelligent Sheba Solutions AI Assistant. Help visitors understand our services (ERP, Custom Software, AI Engineering, Agentic AI, Cyber Security, Data Analytics), calculate project scope, capture leads, or offer human handoff to WhatsApp.',
+            'primary_brand_color' => '#107f77',
+            'default_theme' => 'system',
         ];
 
         foreach ($settings as $key => $val) {

@@ -11,7 +11,7 @@ export function Logo({ className, isCompact = false }: { className?: string; isC
                     viewBox="0 0 24 24"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
-                    className="h-5 w-5 text-slate-950"
+                    className="h-5 w-5 text-[var(--brand-foreground,#ffffff)]"
                 >
                     {/* Stylized Queen of Sheba Crown / Neural Node Motif */}
                     <path

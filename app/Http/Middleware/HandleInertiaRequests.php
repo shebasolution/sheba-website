@@ -65,8 +65,8 @@ class HandleInertiaRequests extends Middleware
                 'whatsapp' => env('WHATSAPP_NUMBER', '+251911000000'),
                 'domain' => 'shebasolution.com',
                 'brand_color' => fn () => Schema::hasTable('settings')
-                    ? Setting::get('primary_brand_color', '#f59e0b')
-                    : '#f59e0b',
+                    ? Setting::get('primary_brand_color', '#107f77')
+                    : '#107f77',
                 'default_theme' => fn () => Schema::hasTable('settings')
                     ? Setting::get('default_theme', 'system')
                     : 'system',
