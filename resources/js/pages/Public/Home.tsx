@@ -92,10 +92,10 @@ export default function Home({
                         {/* Left Content */}
                         <div className="lg:col-span-7 text-center lg:text-left space-y-6">
                             {/* Live Badge */}
-                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs sm:text-sm font-medium">
+                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/10 dark:bg-brand-500/15 border border-brand-500/20 text-brand-700 dark:text-brand-300 text-xs sm:text-sm font-medium">
                                 <span className="relative flex h-2 w-2">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
                                 </span>
                                 <span>{heroBlock?.badge || 'Intelligent Systems & Agentic AI'}</span>
                             </div>
@@ -152,9 +152,15 @@ export default function Home({
                         {/* Right 3D Visualizer */}
                         <div className="lg:col-span-5 flex justify-center items-center">
                             <div className="relative w-full max-w-[420px] aspect-square flex items-center justify-center">
-                                {/* Decorative circular rings */}
-                                <div className="absolute inset-0 rounded-full border border-dashed border-amber-500/20 animate-spin-slow pointer-events-none" />
-                                <div className="absolute inset-8 rounded-full border border-cyan-500/20 pointer-events-none" />
+                                {/* Decorative circular rings matching active theme brand color */}
+                                <div
+                                    className="absolute inset-0 rounded-full border border-dashed animate-spin-slow pointer-events-none"
+                                    style={{ borderColor: 'var(--brand-glow, rgba(16, 127, 119, 0.25))' }}
+                                />
+                                <div
+                                    className="absolute inset-8 rounded-full border pointer-events-none"
+                                    style={{ borderColor: 'var(--brand-200, rgba(16, 127, 119, 0.2))' }}
+                                />
                                 
                                 {/* 3D Neural Orb */}
                                 <NeuralOrb />
@@ -177,7 +183,7 @@ export default function Home({
                                     key={client.id}
                                     className="flex items-center gap-2.5 grayscale hover:grayscale-0 transition duration-200"
                                 >
-                                    <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 font-bold text-sm">
+                                    <div className="w-8 h-8 rounded-lg bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400 font-bold text-sm">
                                         {client.name.charAt(0)}
                                     </div>
                                     <span className="font-semibold text-sm text-slate-700 dark:text-slate-300">
