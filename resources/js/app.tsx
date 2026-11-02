@@ -24,7 +24,24 @@ if (basePath) {
         return config;
     });
 
-    // Intercept Inertia visits (e.g. <Link href="/services">, router.visit, form.post)
+    // Intercept router.visit directly to ensure all form posts and links prefix basePath
+    const originalVisit = router.visit.bind(router);
+    (router as any).visit = (url: any, options: any = {}) => {
+        let finalUrl = url;
+        if (typeof url === 'string') {
+            if (url.startsWith('/') && !url.startsWith(basePath)) {
+                finalUrl = `${basePath}${url}`;
+            }
+        } else if (url instanceof URL) {
+            if (url.origin === window.location.origin && !url.pathname.startsWith(basePath)) {
+                url.pathname = `${basePath}${url.pathname}`;
+                finalUrl = url;
+            }
+        }
+        return originalVisit(finalUrl, options);
+    };
+
+    // Intercept Inertia visits event as additional safeguard
     router.on('before', (event) => {
         const visit = event.detail.visit;
         if (visit && visit.url) {

@@ -4,6 +4,7 @@ import { AuthLayout } from '@/layouts/AuthLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Shield, KeyRound, ArrowRight, Loader2 } from 'lucide-react';
+import { toUrl } from '@/lib/url';
 
 export default function TwoFactorChallenge() {
     const [useRecovery, setUseRecovery] = useState(false);
@@ -15,7 +16,7 @@ export default function TwoFactorChallenge() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        post('/admin/two-factor-challenge');
+        post(toUrl('/admin/two-factor-challenge'));
     };
 
     return (

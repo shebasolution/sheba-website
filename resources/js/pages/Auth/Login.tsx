@@ -4,6 +4,7 @@ import { AuthLayout } from '@/layouts/AuthLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Lock, Mail, ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
+import { toUrl } from '@/lib/url';
 
 interface LoginProps {
     status?: string | null;
@@ -11,14 +12,14 @@ interface LoginProps {
 
 export default function Login({ status }: LoginProps) {
     const { data, setData, post, processing, errors } = useForm({
-        email: 'admin@shebasolutions.com',
+        email: 'admin@shebasolution.com',
         password: '',
         remember: true,
     });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        post('/admin/login');
+        post(toUrl('/admin/login'));
     };
 
     return (
@@ -113,7 +114,7 @@ export default function Login({ status }: LoginProps) {
             </form>
 
             <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 text-center">
-                Default Superadmin: <span className="font-mono text-amber-500">admin@shebasolutions.com</span> // <span className="font-mono text-amber-500">password</span>
+                Default Superadmin: <span className="font-mono text-amber-500">admin@shebasolution.com</span> // <span className="font-mono text-amber-500">password</span>
             </div>
         </AuthLayout>
     );
