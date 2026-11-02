@@ -183,9 +183,19 @@ export default function Home({
                                     key={client.id}
                                     className="flex items-center gap-2.5 grayscale hover:grayscale-0 transition duration-200"
                                 >
-                                    <div className="w-8 h-8 rounded-lg bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400 font-bold text-sm">
-                                        {client.name.charAt(0)}
-                                    </div>
+                                    {client.logo_url ? (
+                                        <div className="h-8 max-w-[140px] flex items-center justify-center">
+                                            <img
+                                                src={client.logo_url}
+                                                alt={client.name}
+                                                className="max-h-7 max-w-[130px] w-auto object-contain filter dark:brightness-110 drop-shadow-xs"
+                                            />
+                                        </div>
+                                    ) : (
+                                        <div className="w-8 h-8 rounded-lg bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400 font-bold text-sm">
+                                            {client.name.charAt(0)}
+                                        </div>
+                                    )}
                                     <span className="font-semibold text-sm text-slate-700 dark:text-slate-300">
                                         {client.name}
                                     </span>

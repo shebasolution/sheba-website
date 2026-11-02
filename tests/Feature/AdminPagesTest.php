@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Client;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class AdminPagesTest extends TestCase
@@ -106,5 +108,42 @@ class AdminPagesTest extends TestCase
         $deleteItemResponse = $this->actingAs($this->admin)->delete("/admin/menus/items/{$item->id}");
         $deleteItemResponse->assertRedirect();
         $this->assertDatabaseMissing('menu_items', ['id' => $item->id]);
+    }
+
+    public function test_admin_can_add_edit_and_upload_client_logo(): void
+    {
+        $fakeLogo = UploadedFile::fake()->image('client_partner_logo.png');
+
+        // 1. Create client with logo
+        $response = $this->actingAs($this->admin)->post('/admin/clients', [
+            'name' => 'Acme Technologies',
+            'industry' => 'Cloud & DevOps',
+            'website_url' => 'https://acme.example.com',
+            'is_featured' => true,
+            'logo' => $fakeLogo,
+        ]);
+        $response->assertRedirect();
+        $this->assertDatabaseHas('clients', ['name' => 'Acme Technologies']);
+
+        $client = Client::where('name', 'Acme Technologies')->first();
+        $this->assertNotNull($client->logo_url);
+        $this->assertStringContainsString('/uploads/clients/', $client->logo_url);
+
+        // 2. Edit client details and update logo
+        $newLogo = UploadedFile::fake()->image('updated_logo.png');
+        $updateResponse = $this->actingAs($this->admin)->post("/admin/clients/{$client->id}", [
+            'name' => 'Acme Technologies Global',
+            'industry' => 'Enterprise Cloud & DevOps',
+            'website_url' => 'https://global.acme.example.com',
+            'is_featured' => true,
+            'logo' => $newLogo,
+        ]);
+        $updateResponse->assertRedirect();
+        $this->assertDatabaseHas('clients', ['name' => 'Acme Technologies Global']);
+
+        // 3. Delete client
+        $deleteResponse = $this->actingAs($this->admin)->delete("/admin/clients/{$client->id}");
+        $deleteResponse->assertRedirect();
+        $this->assertDatabaseMissing('clients', ['id' => $client->id]);
     }
 }
