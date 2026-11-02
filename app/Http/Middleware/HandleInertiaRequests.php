@@ -53,7 +53,15 @@ class HandleInertiaRequests extends Middleware
                 'info' => fn () => $request->session()->get('info'),
             ],
             'company' => [
-                'name' => 'Sheba Solutions',
+                'name' => fn () => Schema::hasTable('settings')
+                    ? Setting::get('company_name', 'Sheba Solutions')
+                    : 'Sheba Solutions',
+                'logo' => fn () => Schema::hasTable('settings')
+                    ? Setting::get('site_logo', null)
+                    : null,
+                'favicon' => fn () => Schema::hasTable('settings')
+                    ? Setting::get('site_favicon', null)
+                    : null,
                 'taglines' => [
                     'Intelligent software for growing businesses.',
                     'We build the systems that run your business.',

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { Button } from '@/components/ui/button';
@@ -19,10 +19,32 @@ import {
     Monitor,
     Sparkles,
     Check,
+    UploadCloud,
+    Image as ImageIcon,
+    Bookmark,
+    Trash2,
 } from 'lucide-react';
 
 interface SettingsProps {
     settings?: Record<string, string>;
+}
+
+interface SettingsFormData {
+    company_name: string;
+    contact_email: string;
+    contact_phone: string;
+    contact_whatsapp: string;
+    office_address: string;
+    seo_meta_title: string;
+    seo_meta_description: string;
+    ai_system_prompt: string;
+    primary_brand_color: string;
+    primary_button_text_color: string;
+    default_theme: Theme;
+    site_logo: File | null;
+    site_favicon: File | null;
+    remove_logo: boolean;
+    remove_favicon: boolean;
 }
 
 const BRAND_PRESETS = [
@@ -39,7 +61,13 @@ export default function Index({ settings = {} }: SettingsProps) {
     const s = settings ?? {};
     const { setBrandColor, brandTextColor, setBrandTextColor, theme, setTheme } = useTheme();
 
-    const { data, setData, post, processing } = useForm({
+    const [logoPreview, setLogoPreview] = useState<string | null>(s.site_logo || null);
+    const [faviconPreview, setFaviconPreview] = useState<string | null>(s.site_favicon || null);
+
+    const logoInputRef = useRef<HTMLInputElement | null>(null);
+    const faviconInputRef = useRef<HTMLInputElement | null>(null);
+
+    const { data, setData, post, processing, errors } = useForm<SettingsFormData>({
         company_name: s.company_name || 'Sheba Solutions',
         contact_email: s.contact_email || 'contact@shebasolution.com',
         contact_phone: s.contact_phone || '+251 911 000 000',
@@ -55,6 +83,10 @@ export default function Index({ settings = {} }: SettingsProps) {
         primary_brand_color: s.primary_brand_color || '#107f77',
         primary_button_text_color: s.primary_button_text_color || '#ffffff',
         default_theme: (s.default_theme as Theme) || 'system',
+        site_logo: null,
+        site_favicon: null,
+        remove_logo: false,
+        remove_favicon: false,
     });
 
     const handleSelectColor = (hex: string) => {
@@ -72,29 +104,67 @@ export default function Index({ settings = {} }: SettingsProps) {
         setTheme(newTheme);
     };
 
+    const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0] || null;
+        if (file) {
+            setData('site_logo', file);
+            setData('remove_logo', false);
+            setLogoPreview(URL.createObjectURL(file));
+        }
+    };
+
+    const handleFaviconFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0] || null;
+        if (file) {
+            setData('site_favicon', file);
+            setData('remove_favicon', false);
+            setFaviconPreview(URL.createObjectURL(file));
+        }
+    };
+
+    const handleRemoveLogo = () => {
+        setData('site_logo', null);
+        setData('remove_logo', true);
+        setLogoPreview(null);
+        if (logoInputRef.current) {
+            logoInputRef.current.value = '';
+        }
+    };
+
+    const handleRemoveFavicon = () => {
+        setData('site_favicon', null);
+        setData('remove_favicon', true);
+        setFaviconPreview(null);
+        if (faviconInputRef.current) {
+            faviconInputRef.current.value = '';
+        }
+    };
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        post('/admin/settings');
+        post('/admin/settings', {
+            forceFormData: true,
+        });
     };
 
     return (
         <AdminLayout
             title="System Configuration & Branding"
-            subtitle="Manage global brand colors, light/dark themes, corporate contact channels, and AI persona."
+            subtitle="Manage global brand colors, light/dark themes, website logo & favicon, contact channels, and AI persona."
         >
             <Head title="System Settings & Branding - Sheba Admin" />
 
             <form onSubmit={handleSubmit} className="space-y-8 max-w-4xl">
                 {/* 1. Global Brand Colors & Visual Theme */}
-                <Card className="p-6 space-y-6 border-amber-500/20">
+                <Card className="p-6 space-y-6 border-brand-500/20">
                     <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                         <div className="flex items-center gap-2">
-                            <Palette className="w-5 h-5 text-amber-500" />
+                            <Palette className="w-5 h-5 text-brand-500" />
                             <h3 className="font-bold text-base text-slate-900 dark:text-white">
                                 Global Brand Colors & Theme Modes
                             </h3>
                         </div>
-                        <Badge variant="outline" className="text-[10px] font-mono border-amber-500/30 text-amber-500">
+                        <Badge variant="outline" className="text-[10px] font-mono border-brand-500/30 text-brand-500">
                             Live Theme Engine
                         </Badge>
                     </div>
@@ -114,12 +184,12 @@ export default function Index({ settings = {} }: SettingsProps) {
                                         onClick={() => handleSelectColor(preset.hex)}
                                         className={`p-3 rounded-xl border text-left transition-all flex items-center gap-3 cursor-pointer ${
                                             isSelected
-                                                ? 'border-slate-900 dark:border-white ring-2 ring-amber-500 bg-amber-500/5'
+                                                ? 'border-slate-900 dark:border-white ring-2 ring-brand-500 bg-brand-500/5'
                                                 : 'border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 bg-white dark:bg-slate-900/60'
                                         }`}
                                     >
                                         <div
-                                            className="w-7 h-7 rounded-full flex items-center justify-center text-white font-bold shadow-sm shrink-0"
+                                            className="w-7 h-7 rounded-full flex items-center justify-center text-white font-bold shadow-xs shrink-0"
                                             style={{ backgroundColor: preset.hex }}
                                         >
                                             {isSelected && <Check className="w-4 h-4 text-white drop-shadow-md" />}
@@ -138,81 +208,51 @@ export default function Index({ settings = {} }: SettingsProps) {
                         </div>
                     </div>
 
-                    {/* Custom Hex Picker */}
-                    <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-3">
-                        <label className="text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                            Custom Brand Color:
-                        </label>
-                        <div className="flex items-center gap-2">
-                            <input
-                                type="color"
-                                value={data.primary_brand_color}
-                                onChange={(e) => handleSelectColor(e.target.value)}
-                                className="w-9 h-9 rounded-lg border border-slate-300 dark:border-slate-700 p-0.5 cursor-pointer bg-transparent"
-                            />
-                            <Input
-                                value={data.primary_brand_color}
-                                onChange={(e) => handleSelectColor(e.target.value)}
-                                className="w-32 font-mono text-xs uppercase"
-                                placeholder="#107F77"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Primary Button Text Color Selection */}
-                    <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-                        <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">
-                            Primary Button Text Color
-                        </label>
-                        <div className="flex flex-wrap items-center gap-3">
-                            <button
-                                type="button"
-                                onClick={() => handleSelectTextColor('#ffffff')}
-                                className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 cursor-pointer transition ${
-                                    data.primary_button_text_color.toLowerCase() === '#ffffff'
-                                        ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-500/10'
-                                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
-                                }`}
-                            >
-                                <span className="w-4 h-4 rounded-full border border-slate-300 bg-white inline-block shrink-0 shadow-xs" />
-                                <span>Pure White (#FFFFFF)</span>
-                                {data.primary_button_text_color.toLowerCase() === '#ffffff' && <Check className="w-3.5 h-3.5 text-amber-500" />}
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => handleSelectTextColor('#0f172a')}
-                                className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 cursor-pointer transition ${
-                                    data.primary_button_text_color.toLowerCase() === '#0f172a'
-                                        ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-500/10'
-                                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
-                                }`}
-                            >
-                                <span className="w-4 h-4 rounded-full bg-slate-900 inline-block shrink-0 shadow-xs" />
-                                <span>Obsidian Black (#0F172A)</span>
-                                {data.primary_button_text_color.toLowerCase() === '#0f172a' && <Check className="w-3.5 h-3.5 text-amber-500" />}
-                            </button>
-
-                            <div className="flex items-center gap-2 ml-auto sm:ml-0">
-                                <span className="text-xs text-slate-500 font-medium">Custom Text:</span>
+                    {/* Custom HEX Pickers */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
+                                Custom Primary Brand HEX
+                            </label>
+                            <div className="flex items-center gap-3">
                                 <input
                                     type="color"
-                                    value={data.primary_button_text_color}
+                                    value={data.primary_brand_color.startsWith('#') ? data.primary_brand_color : `#${data.primary_brand_color}`}
+                                    onChange={(e) => handleSelectColor(e.target.value)}
+                                    className="w-10 h-10 rounded-lg cursor-pointer border border-slate-300 dark:border-slate-700 bg-transparent p-0.5"
+                                />
+                                <Input
+                                    value={data.primary_brand_color}
+                                    onChange={(e) => handleSelectColor(e.target.value)}
+                                    placeholder="#107f77"
+                                    className="font-mono uppercase text-sm"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
+                                Primary Button Text Color
+                            </label>
+                            <div className="flex items-center gap-3">
+                                <input
+                                    type="color"
+                                    value={data.primary_button_text_color.startsWith('#') ? data.primary_button_text_color : `#${data.primary_button_text_color}`}
                                     onChange={(e) => handleSelectTextColor(e.target.value)}
-                                    className="w-8 h-8 rounded-lg border border-slate-300 dark:border-slate-700 p-0.5 cursor-pointer bg-transparent"
+                                    className="w-10 h-10 rounded-lg cursor-pointer border border-slate-300 dark:border-slate-700 bg-transparent p-0.5"
                                 />
                                 <Input
                                     value={data.primary_button_text_color}
                                     onChange={(e) => handleSelectTextColor(e.target.value)}
-                                    className="w-28 font-mono text-xs uppercase"
-                                    placeholder="#FFFFFF"
+                                    placeholder="#ffffff"
+                                    className="font-mono uppercase text-sm"
                                 />
                             </div>
                         </div>
                     </div>
 
-                    {/* Default Appearance Mode */}
-                    <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
+                    {/* Light / Dark Mode selector */}
+                    <div>
                         <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-3">
                             Default Site Appearance Mode
                         </label>
@@ -222,7 +262,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                                 onClick={() => handleSelectTheme('system')}
                                 className={`p-3.5 rounded-xl border text-left flex items-center gap-3 transition cursor-pointer ${
                                     data.default_theme === 'system'
-                                        ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-500/10'
+                                        ? 'border-brand-500 ring-2 ring-brand-500/20 bg-brand-500/10'
                                         : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60'
                                 }`}
                             >
@@ -238,7 +278,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                                 onClick={() => handleSelectTheme('dark')}
                                 className={`p-3.5 rounded-xl border text-left flex items-center gap-3 transition cursor-pointer ${
                                     data.default_theme === 'dark'
-                                        ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-500/10'
+                                        ? 'border-brand-500 ring-2 ring-brand-500/20 bg-brand-500/10'
                                         : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60'
                                 }`}
                             >
@@ -254,7 +294,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                                 onClick={() => handleSelectTheme('light')}
                                 className={`p-3.5 rounded-xl border text-left flex items-center gap-3 transition cursor-pointer ${
                                     data.default_theme === 'light'
-                                        ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-500/10'
+                                        ? 'border-brand-500 ring-2 ring-brand-500/20 bg-brand-500/10'
                                         : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60'
                                 }`}
                             >
@@ -315,10 +355,170 @@ export default function Index({ settings = {} }: SettingsProps) {
                     </div>
                 </Card>
 
-                {/* 2. Corporate Identity & Communication */}
+                {/* 2. Website Logo & Favicon Assets */}
+                <Card className="p-6 space-y-6">
+                    <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+                        <div className="flex items-center gap-2">
+                            <ImageIcon className="w-5 h-5 text-brand-500" />
+                            <h3 className="font-bold text-base text-slate-900 dark:text-white">
+                                Website Logo & Favicon
+                            </h3>
+                        </div>
+                        <Badge variant="outline" className="text-[10px] border-slate-300 dark:border-slate-700">
+                            Header & Footer Branding
+                        </Badge>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* A. Website Logo */}
+                        <div className="space-y-3">
+                            <div>
+                                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                                    Website Brand Logo
+                                </h4>
+                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                    When uploaded, this logo immediately replaces the site name text across the fixed header navigation, mobile menu, and footer.
+                                </p>
+                            </div>
+
+                            <div className="flex items-center gap-4">
+                                {/* Preview Box with transparency background */}
+                                <div
+                                    className="w-36 h-20 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-2 flex items-center justify-center shrink-0 relative overflow-hidden bg-slate-50 dark:bg-slate-900"
+                                    style={{
+                                        backgroundImage:
+                                            'radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px)',
+                                        backgroundSize: '8px 8px',
+                                    }}
+                                >
+                                    {logoPreview ? (
+                                        <img
+                                            src={logoPreview}
+                                            alt="Site logo preview"
+                                            className="max-h-full max-w-full object-contain filter dark:brightness-110"
+                                        />
+                                    ) : (
+                                        <div className="text-center text-slate-400 flex flex-col items-center">
+                                            <ImageIcon className="w-6 h-6 stroke-1 mb-1" />
+                                            <span className="text-[9px] uppercase font-semibold">Using Default Icon</span>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="space-y-2 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <label className="cursor-pointer">
+                                            <input
+                                                ref={logoInputRef}
+                                                type="file"
+                                                accept="image/png,image/svg+xml,image/webp,image/jpeg,image/jpg"
+                                                onChange={handleLogoFileChange}
+                                                className="hidden"
+                                            />
+                                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition shadow-xs">
+                                                <UploadCloud className="w-4 h-4 text-brand-500" />
+                                                {logoPreview ? 'Replace Logo' : 'Upload Logo'}
+                                            </span>
+                                        </label>
+
+                                        {logoPreview && (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                className="text-xs text-red-500 hover:text-red-600 h-8"
+                                                onClick={handleRemoveLogo}
+                                            >
+                                                <Trash2 className="w-3.5 h-3.5 mr-1" />
+                                                Remove
+                                            </Button>
+                                        )}
+                                    </div>
+                                    <p className="text-[10px] text-slate-500">
+                                        Recommended: Transparent PNG or SVG (max 5MB).
+                                    </p>
+                                    {errors.site_logo && (
+                                        <p className="text-xs text-red-500 font-medium">{errors.site_logo}</p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* B. Website Favicon */}
+                        <div className="space-y-3">
+                            <div>
+                                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                                    Browser Tab Favicon
+                                </h4>
+                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                    The icon that appears in the browser tab bar, bookmarks, and mobile home screen shortcuts.
+                                </p>
+                            </div>
+
+                            <div className="flex items-center gap-4">
+                                {/* Browser Tab Preview Mockup */}
+                                <div className="w-36 h-20 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 p-2 flex flex-col justify-center shrink-0 shadow-xs">
+                                    <div className="bg-white dark:bg-slate-800 rounded-lg px-2 py-1.5 border border-slate-200 dark:border-slate-700 flex items-center gap-2 shadow-xs">
+                                        {faviconPreview ? (
+                                            <img
+                                                src={faviconPreview}
+                                                alt="Favicon preview"
+                                                className="w-4 h-4 object-contain shrink-0"
+                                            />
+                                        ) : (
+                                            <Bookmark className="w-4 h-4 text-brand-500 shrink-0" />
+                                        )}
+                                        <span className="text-[10px] font-medium text-slate-700 dark:text-slate-300 truncate">
+                                            {data.company_name}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-2 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <label className="cursor-pointer">
+                                            <input
+                                                ref={faviconInputRef}
+                                                type="file"
+                                                accept="image/x-icon,image/png,image/svg+xml,image/webp,.ico"
+                                                onChange={handleFaviconFileChange}
+                                                className="hidden"
+                                            />
+                                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition shadow-xs">
+                                                <UploadCloud className="w-4 h-4 text-brand-500" />
+                                                {faviconPreview ? 'Replace Favicon' : 'Upload Favicon'}
+                                            </span>
+                                        </label>
+
+                                        {faviconPreview && (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                className="text-xs text-red-500 hover:text-red-600 h-8"
+                                                onClick={handleRemoveFavicon}
+                                            >
+                                                <Trash2 className="w-3.5 h-3.5 mr-1" />
+                                                Remove
+                                            </Button>
+                                        )}
+                                    </div>
+                                    <p className="text-[10px] text-slate-500">
+                                        Accepts .ico, .png, or .svg (32x32 or 64x64, max 2MB).
+                                    </p>
+                                    {errors.site_favicon && (
+                                        <p className="text-xs text-red-500 font-medium">{errors.site_favicon}</p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </Card>
+
+                {/* 3. Corporate Identity & Communication */}
                 <Card className="p-6 space-y-4">
                     <div className="flex items-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
-                        <Globe className="w-5 h-5 text-amber-500" />
+                        <Globe className="w-5 h-5 text-brand-500" />
                         <h3 className="font-bold text-base text-slate-900 dark:text-white">
                             Corporate Identity & Communication
                         </h3>
@@ -348,7 +548,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-                                Voice Phone Support
+                                Phone Number
                             </label>
                             <Input
                                 value={data.contact_phone}
@@ -357,7 +557,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                         </div>
                         <div>
                             <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-                                WhatsApp Direct Number
+                                WhatsApp Contact
                             </label>
                             <Input
                                 value={data.contact_whatsapp}
@@ -368,7 +568,7 @@ export default function Index({ settings = {} }: SettingsProps) {
 
                     <div>
                         <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-                            Physical Headquarters Address
+                            Physical Office Address
                         </label>
                         <Input
                             value={data.office_address}
@@ -377,7 +577,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                     </div>
                 </Card>
 
-                {/* 3. SEO Metadata Defaults */}
+                {/* 4. SEO Metadata Defaults */}
                 <Card className="p-6 space-y-4">
                     <div className="flex items-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
                         <Shield className="w-5 h-5 text-cyan-500" />
@@ -408,7 +608,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                     </div>
                 </Card>
 
-                {/* 4. AI Assistant Configuration */}
+                {/* 5. AI Assistant Configuration */}
                 <Card className="p-6 space-y-4">
                     <div className="flex items-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
                         <Bot className="w-5 h-5 text-purple-500" />

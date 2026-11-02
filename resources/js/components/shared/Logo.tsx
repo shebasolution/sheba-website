@@ -1,12 +1,34 @@
 import React from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
+import { PageProps } from '@/types';
 import { cn } from '@/lib/utils';
 
 export function Logo({ className, isCompact = false }: { className?: string; isCompact?: boolean }) {
+    const page = usePage<PageProps>();
+    const company = page.props?.company;
+    const logoUrl = company?.logo;
+    const siteName = company?.name || 'Sheba Solutions';
+
+    // If logo is available, remove the site name text and default icon and replace with the logo
+    if (logoUrl) {
+        return (
+            <Link href="/" className={cn('inline-flex items-center group select-none', className)}>
+                <img
+                    src={logoUrl}
+                    alt={siteName}
+                    className={cn(
+                        'w-auto object-contain filter dark:brightness-110 group-hover:opacity-90 transition-opacity',
+                        isCompact ? 'h-7 max-w-[130px]' : 'h-8 sm:h-9 max-w-[180px] sm:max-w-[220px]'
+                    )}
+                />
+            </Link>
+        );
+    }
+
     return (
         <Link href="/" className={cn('inline-flex items-center gap-2.5 group select-none', className)}>
             {/* Celestial Sheba Geometric Symbol */}
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform duration-300">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 via-brand-500 to-brand-600 shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform duration-300">
                 <svg
                     viewBox="0 0 24 24"
                     fill="none"
@@ -30,7 +52,7 @@ export function Logo({ className, isCompact = false }: { className?: string; isC
             {!isCompact && (
                 <div className="flex flex-col">
                     <span className="font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
-                        SHEBA<span className="text-amber-500">.</span>
+                        SHEBA<span className="text-brand-500">.</span>
                     </span>
                     <span className="text-[10px] tracking-widest font-semibold text-slate-500 dark:text-slate-400 uppercase leading-none mt-0.5">
                         SOLUTIONS

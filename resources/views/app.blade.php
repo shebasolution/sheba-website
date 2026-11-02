@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    <!-- Dynamic Favicon -->
+    @php
+        $dbFavicon = \Illuminate\Support\Facades\Schema::hasTable('settings') ? \App\Models\Setting::get('site_favicon', null) : null;
+        $faviconUrl = $dbFavicon ? (str_starts_with($dbFavicon, 'http') ? $dbFavicon : asset(ltrim($dbFavicon, '/'))) : asset('favicon.ico');
+    @endphp
+    <link rel="icon" href="{{ $faviconUrl }}" id="app-favicon">
+    <link rel="shortcut icon" href="{{ $faviconUrl }}">
+    <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
+
     <!-- Dynamic SEO metadata passed from Laravel controllers -->
     <title>{{ $meta['title'] ?? config('app.name', 'Sheba Solutions') . ' | Intelligent Software & Digital Systems' }}</title>
     <meta name="description" content="{{ $meta['description'] ?? 'Sheba Solutions builds intelligent software, ERP systems, AI engineering, cyber security, and data analytics for growing businesses in East Africa and globally.' }}">

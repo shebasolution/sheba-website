@@ -221,6 +221,8 @@ export interface PageProps<T = Record<string, unknown>> {
     };
     company: {
         name: string;
+        logo?: string | null;
+        favicon?: string | null;
         taglines: string[];
         currentTagline: string;
         phone: string;

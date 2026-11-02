@@ -95,8 +95,8 @@ export function Navbar() {
             className={cn(
                 'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
                 scrolled
-                    ? 'bg-white/80 dark:bg-[#070a10]/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs'
-                    : 'bg-transparent border-b border-transparent'
+                    ? 'bg-white/95 dark:bg-[#070a10]/95 backdrop-blur-xl border-b border-slate-200/90 dark:border-slate-800/90 shadow-md'
+                    : 'bg-white/85 dark:bg-[#070a10]/85 backdrop-blur-md border-b border-slate-200/60 dark:border-slate-800/60 shadow-xs'
             )}
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
