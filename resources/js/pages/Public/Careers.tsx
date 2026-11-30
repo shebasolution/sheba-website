@@ -115,11 +115,11 @@ export default function Careers({ openRoles }: CareersProps) {
                                             <Badge variant="default" className="text-[11px]">
                                                 {role.department}
                                             </Badge>
-                                            <span className="text-xs text-slate-500 flex items-center gap-1">
+                                            <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
                                                 <MapPin className="w-3.5 h-3.5" />
                                                 {role.location}
                                             </span>
-                                            <span className="text-xs text-slate-500 flex items-center gap-1">
+                                            <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
                                                 <Clock className="w-3.5 h-3.5" />
                                                 {role.type}
                                             </span>

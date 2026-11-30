@@ -29,7 +29,21 @@ export default function Index({ projects = [] }: PortfolioProps) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingProject, setEditingProject] = useState<Project | null>(null);
 
-    const { data, setData, post, put, reset, errors } = useForm({
+    const { data, setData, reset } = useForm<{
+        title: string;
+        client_name: string;
+        category: string;
+        excerpt: string;
+        challenge: string;
+        solution: string;
+        tech_stack_input: string;
+        results: Array<{ metric: string; label: string }>;
+        live_url: string;
+        sort_order: number;
+        is_featured: boolean;
+        meta_title: string;
+        meta_description: string;
+    }>({
         title: '',
         client_name: '',
         category: 'enterprise',
@@ -37,13 +51,19 @@ export default function Index({ projects = [] }: PortfolioProps) {
         challenge: '',
         solution: '',
         tech_stack_input: '',
+        results: [{ metric: '', label: '' }],
         live_url: '',
+        sort_order: 0,
         is_featured: false,
+        meta_title: '',
+        meta_description: '',
     });
 
     const openCreateModal = () => {
         setEditingProject(null);
         reset();
+        setData('results', [{ metric: '', label: '' }]);
+        setData('sort_order', projectList.length + 1);
         setIsModalOpen(true);
     };
 
@@ -57,10 +77,32 @@ export default function Index({ projects = [] }: PortfolioProps) {
             challenge: project.challenge,
             solution: project.solution,
             tech_stack_input: project.tech_stack ? project.tech_stack.join(', ') : '',
+            results:
+                project.results && project.results.length > 0
+                    ? project.results.map((r) => ({ metric: r.metric || '', label: r.label || '' }))
+                    : [{ metric: '', label: '' }],
             live_url: project.live_url || '',
+            sort_order: project.sort_order ?? 0,
             is_featured: project.is_featured,
+            meta_title: project.meta_title || '',
+            meta_description: project.meta_description || '',
         });
         setIsModalOpen(true);
+    };
+
+    const addMetricRow = () => {
+        setData('results', [...data.results, { metric: '', label: '' }]);
+    };
+
+    const updateMetricRow = (index: number, field: 'metric' | 'label', value: string) => {
+        const next = [...data.results];
+        next[index] = { ...next[index], [field]: value };
+        setData('results', next);
+    };
+
+    const removeMetricRow = (index: number) => {
+        const next = data.results.filter((_, idx) => idx !== index);
+        setData('results', next.length > 0 ? next : [{ metric: '', label: '' }]);
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -70,6 +112,10 @@ export default function Index({ projects = [] }: PortfolioProps) {
             .map((s) => s.trim())
             .filter(Boolean);
 
+        const cleanedResults = data.results
+            .map((r) => ({ metric: r.metric.trim(), label: r.label.trim() }))
+            .filter((r) => r.metric !== '' && r.label !== '');
+
         const payload = {
             title: data.title,
             client_name: data.client_name,
@@ -78,8 +124,12 @@ export default function Index({ projects = [] }: PortfolioProps) {
             challenge: data.challenge,
             solution: data.solution,
             tech_stack: techStackArray,
+            results: cleanedResults,
             live_url: data.live_url || null,
+            sort_order: Number(data.sort_order) || 0,
             is_featured: data.is_featured,
+            meta_title: data.meta_title || null,
+            meta_description: data.meta_description || null,
         };
 
         if (editingProject) {
@@ -119,26 +169,26 @@ export default function Index({ projects = [] }: PortfolioProps) {
                 {projectList.map((project) => (
                     <Card
                         key={project.id}
-                        className="p-6 flex flex-col justify-between hover:border-amber-500/40 transition group"
+                        className="p-6 flex flex-col justify-between sheba-card-interactive group"
                     >
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <Badge variant="default" className="text-[10px] capitalize">
+                                <Badge variant="brand" className="text-[10px] capitalize">
                                     {project.category}
                                 </Badge>
                                 {project.is_featured && (
-                                    <span className="flex items-center gap-1 text-[11px] font-semibold text-amber-500">
-                                        <Star className="w-3.5 h-3.5 fill-amber-500" />
+                                    <span className="flex items-center gap-1 text-[11px] font-semibold text-brand-600 dark:text-brand-400">
+                                        <Star className="w-3.5 h-3.5 fill-current" />
                                         Featured
                                     </span>
                                 )}
                             </div>
 
                             <div>
-                                <h3 className="font-bold text-lg text-slate-900 dark:text-white">
+                                <h3 className="font-display font-bold text-lg text-slate-900 dark:text-white">
                                     {project.title}
                                 </h3>
-                                <p className="text-xs text-slate-500">
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
                                     Client: {project.client_name}
                                 </p>
                             </div>
@@ -151,9 +201,9 @@ export default function Index({ projects = [] }: PortfolioProps) {
                             {project.results && project.results.length > 0 && (
                                 <div className="grid grid-cols-2 gap-2 pt-1">
                                     {project.results.slice(0, 2).map((r, i) => (
-                                        <div key={i} className="p-2 rounded bg-slate-100 dark:bg-slate-800 text-[10px]">
-                                            <div className="font-bold text-amber-500">{r.metric}</div>
-                                            <div className="text-slate-500 truncate">{r.label}</div>
+                                        <div key={i} className="p-2.5 rounded-xl bg-brand-500/[0.06] dark:bg-brand-500/12 border border-brand-500/20 text-[10px]">
+                                            <div className="font-bold text-brand-600 dark:text-brand-400 text-xs">{r.metric}</div>
+                                            <div className="text-slate-600 dark:text-slate-300 truncate">{r.label}</div>
                                         </div>
                                     ))}
                                 </div>
@@ -165,7 +215,7 @@ export default function Index({ projects = [] }: PortfolioProps) {
                                 href={toUrl(`/portfolio/${project.slug}`)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-xs text-slate-500 hover:text-amber-500 inline-flex items-center gap-1"
+                                className="text-xs text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 inline-flex items-center gap-1"
                             >
                                 <Eye className="w-3.5 h-3.5" />
                                 <span>Preview</span>
@@ -306,15 +356,94 @@ export default function Index({ projects = [] }: PortfolioProps) {
                                 />
                             </div>
 
-                            <div>
-                                <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
-                                    Tech Stack (Comma-separated)
-                                </label>
-                                <Input
-                                    placeholder="Laravel 12, React 19, SQLite, Docker, Python"
-                                    value={data.tech_stack_input}
-                                    onChange={(e) => setData('tech_stack_input', e.target.value)}
-                                />
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div className="sm:col-span-2">
+                                    <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
+                                        Tech Stack (Comma-separated)
+                                    </label>
+                                    <Input
+                                        placeholder="Laravel 12, React 19, SQLite, Docker, Python"
+                                        value={data.tech_stack_input}
+                                        onChange={(e) => setData('tech_stack_input', e.target.value)}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
+                                        Display Order
+                                    </label>
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        value={data.sort_order}
+                                        onChange={(e) => setData('sort_order', Number(e.target.value))}
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Editable Impact Metrics / Results Numbers */}
+                            <div className="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+                                <div className="flex items-center justify-between">
+                                    <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">
+                                        Quantified Impact Metrics (DB Numbers)
+                                    </label>
+                                    <Button type="button" size="sm" variant="outline" onClick={addMetricRow}>
+                                        <Plus className="w-3.5 h-3.5 mr-1" />
+                                        Add Metric
+                                    </Button>
+                                </div>
+                                <div className="space-y-2">
+                                    {data.results.map((row, idx) => (
+                                        <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                                            <div className="col-span-4">
+                                                <Input
+                                                    placeholder="e.g. -82% or 3.5x"
+                                                    value={row.metric}
+                                                    onChange={(e) => updateMetricRow(idx, 'metric', e.target.value)}
+                                                />
+                                            </div>
+                                            <div className="col-span-7">
+                                                <Input
+                                                    placeholder="e.g. Expired Stock Losses"
+                                                    value={row.label}
+                                                    onChange={(e) => updateMetricRow(idx, 'label', e.target.value)}
+                                                />
+                                            </div>
+                                            <div className="col-span-1 flex justify-end">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="h-9 w-9 p-0 text-red-500 hover:text-red-600"
+                                                    onClick={() => removeMetricRow(idx)}
+                                                    title="Remove metric"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                                <div>
+                                    <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
+                                        SEO Meta Title
+                                    </label>
+                                    <Input
+                                        value={data.meta_title}
+                                        onChange={(e) => setData('meta_title', e.target.value)}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
+                                        SEO Meta Description
+                                    </label>
+                                    <Input
+                                        value={data.meta_description}
+                                        onChange={(e) => setData('meta_description', e.target.value)}
+                                    />
+                                </div>
                             </div>
 
                             <div className="flex items-center gap-2 pt-2">

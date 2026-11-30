@@ -6,6 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import {
+    DataTable,
+    TableBody,
+    TableCell,
+    TableEmptyState,
+    TableHead,
+    TableHeadCell,
+    TableRow,
+} from '@/components/ui/table';
 import { Plus, Trash2, Users, ShieldCheck, KeyRound, Save, X } from 'lucide-react';
 
 interface UsersProps {
@@ -53,65 +62,75 @@ export default function Index({ users = [], roles = [] }: UsersProps) {
         >
             <Head title="Users & RBAC - Sheba Admin" />
 
-            <Card className="overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-100 dark:bg-slate-800/60 uppercase font-semibold text-slate-500 text-[10px] tracking-wider">
-                            <tr>
-                                <th className="px-5 py-3">Staff Name / Email</th>
-                                <th className="px-5 py-3">Assigned Role</th>
-                                <th className="px-5 py-3">2FA Hardening</th>
-                                <th className="px-5 py-3">Created</th>
-                                <th className="px-5 py-3 text-right">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                            {userList.map((u) => (
-                                <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                    <td className="px-5 py-3.5">
-                                        <div className="font-bold text-slate-900 dark:text-white">
-                                            {u.name}
+            <DataTable>
+                <TableHead>
+                    <tr>
+                        <TableHeadCell>Staff Name / Email</TableHeadCell>
+                        <TableHeadCell>Assigned Role</TableHeadCell>
+                        <TableHeadCell>2FA Hardening</TableHeadCell>
+                        <TableHeadCell>Created</TableHeadCell>
+                        <TableHeadCell className="text-right">Action</TableHeadCell>
+                    </tr>
+                </TableHead>
+                <TableBody>
+                    {userList.length > 0 ? (
+                        userList.map((u) => (
+                            <TableRow key={u.id}>
+                                <TableCell>
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="w-8 h-8 rounded-full bg-brand-500/12 border border-brand-500/20 text-brand-600 dark:text-brand-400 font-bold flex items-center justify-center text-xs shrink-0">
+                                            {u.name.charAt(0).toUpperCase()}
                                         </div>
-                                        <div className="text-[11px] text-slate-500">{u.email}</div>
-                                    </td>
+                                        <div>
+                                            <div className="font-bold text-slate-900 dark:text-white">{u.name}</div>
+                                            <div className="text-[11px] text-slate-500 dark:text-slate-400">{u.email}</div>
+                                        </div>
+                                    </div>
+                                </TableCell>
 
-                                    <td className="px-5 py-3.5">
-                                        <Badge variant="outline" className="capitalize text-[10px] font-mono">
-                                            {(u.role || 'admin').replace('_', ' ')}
-                                        </Badge>
-                                    </td>
+                                <TableCell>
+                                    <Badge variant="brand" className="capitalize text-[10px] font-mono">
+                                        {(u.role || 'admin').replace('_', ' ')}
+                                    </Badge>
+                                </TableCell>
 
-                                    <td className="px-5 py-3.5">
-                                        <span
-                                            className={`inline-flex items-center gap-1 font-medium ${
-                                                u.two_factor_enabled ? 'text-emerald-500' : 'text-slate-400'
-                                            }`}
-                                        >
-                                            <ShieldCheck className="w-3.5 h-3.5" />
-                                            <span>{u.two_factor_enabled ? 'Enforced' : 'Optional'}</span>
-                                        </span>
-                                    </td>
+                                <TableCell>
+                                    <Badge
+                                        variant={u.two_factor_enabled ? 'success' : 'outline'}
+                                        className="inline-flex items-center gap-1 text-[10px]"
+                                    >
+                                        <ShieldCheck className="w-3 h-3" />
+                                        <span>{u.two_factor_enabled ? 'Enforced' : 'Optional'}</span>
+                                    </Badge>
+                                </TableCell>
 
-                                    <td className="px-5 py-3.5 text-slate-500 text-[11px]">
-                                        {u.created_at ? new Date(u.created_at).toLocaleDateString() : 'N/A'}
-                                    </td>
+                                <TableCell className="text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
+                                    {u.created_at ? new Date(u.created_at).toLocaleDateString() : 'N/A'}
+                                </TableCell>
 
-                                    <td className="px-5 py-3.5 text-right">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-7 text-xs text-red-500 hover:text-red-600"
-                                            onClick={() => handleDelete(u.id)}
-                                        >
-                                            <Trash2 className="w-3.5 h-3.5" />
-                                        </Button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </Card>
+                                <TableCell className="text-right">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-7 w-7 p-0 text-red-500 hover:text-red-600 hover:border-red-500/40"
+                                        onClick={() => handleDelete(u.id)}
+                                        title="Delete User"
+                                    >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                    </Button>
+                                </TableCell>
+                            </TableRow>
+                        ))
+                    ) : (
+                        <TableEmptyState
+                            colSpan={5}
+                            icon={<Users className="w-5 h-5" />}
+                            title="No staff users found"
+                            description="Create a staff account with an RBAC role to manage access."
+                        />
+                    )}
+                </TableBody>
+            </DataTable>
 
             {/* MODAL */}
             {isModalOpen && (

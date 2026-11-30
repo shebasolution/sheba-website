@@ -1,23 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { router } from '@inertiajs/react';
-import { cn } from '@/lib/utils';
+import { router, usePage } from '@inertiajs/react';
+import { PageProps } from '@/types';
 import {
     Search,
     X,
     Layers,
-    Code2,
-    BrainCircuit,
-    Bot,
-    Shield,
-    BarChart3,
-    FolderKanban,
+    Box,
     Mail,
-    Sparkles,
-    FileText,
+    Bot,
+    Users,
     ArrowRight,
+    FolderKanban,
 } from 'lucide-react';
 
 export function CommandPalette() {
+    const { navigation, company } = usePage<PageProps>().props;
     const [isOpen, setIsOpen] = useState(false);
     const [query, setQuery] = useState('');
 
@@ -42,21 +39,27 @@ export function CommandPalette() {
         };
     }, []);
 
-    const commands = [
-        { title: 'Sheba ERP Systems', category: 'Services', url: '/services/erp-systems', icon: Layers },
-        { title: 'Custom Software Solutions', category: 'Services', url: '/services/custom-software-solutions', icon: Code2 },
-        { title: 'AI Engineering & RAG', category: 'Services', url: '/services/ai-engineering', icon: BrainCircuit },
-        { title: 'Agentic AI Workflows', category: 'Services', url: '/services/agentic-ai-solutions', icon: Bot },
-        { title: 'Cyber Security Audits', category: 'Services', url: '/services/cyber-security', icon: Shield },
-        { title: 'Data Analytics & BI', category: 'Services', url: '/services/data-analytics', icon: BarChart3 },
-        { title: 'Sheba Pharmacy Case Study', category: 'Portfolio', url: '/portfolio/sheba-pharmacy', icon: FolderKanban },
-        { title: 'Sheba School Case Study', category: 'Portfolio', url: '/portfolio/sheba-school', icon: FolderKanban },
-        { title: 'Sheba Gym Case Study', category: 'Portfolio', url: '/portfolio/sheba-gym', icon: FolderKanban },
-        { title: 'Sheba Beauty Salon Case Study', category: 'Portfolio', url: '/portfolio/sheba-beauty-salon', icon: FolderKanban },
-        { title: 'Project Cost Estimator', category: 'Tools', url: '/quote', icon: Sparkles },
-        { title: 'Insights & Blog', category: 'Resources', url: '/blog', icon: FileText },
-        { title: 'Contact Engineering Team', category: 'Company', url: '/contact', icon: Mail },
+    const dynamicServices = (navigation?.services ?? []).map((s) => ({
+        title: s.name,
+        category: 'Services',
+        url: `/services/${s.slug}`,
+        icon: Layers,
+    }));
+
+    const dynamicProducts = (navigation?.products ?? []).map((p) => ({
+        title: p.name,
+        category: 'Products',
+        url: `/products/${p.slug}`,
+        icon: Box,
+    }));
+
+    const baseCommands = [
+        { title: 'About Us', category: 'Company', url: '/about', icon: Users },
+        ...(navigation?.hasPortfolio ? [{ title: 'Portfolio', category: 'Company', url: '/portfolio', icon: FolderKanban }] : []),
+        { title: 'Start a Project / Contact Us', category: 'Company', url: '/contact', icon: Mail },
     ];
+
+    const commands = [...dynamicServices, ...dynamicProducts, ...baseCommands];
 
     const filtered = query.trim()
         ? commands.filter((c) =>
@@ -74,19 +77,18 @@ export function CommandPalette() {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-slate-950/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-slate-950/70 backdrop-blur-md" onClick={() => setIsOpen(false)}>
             <div
-                className="w-full max-w-xl rounded-2xl border border-slate-200 dark:border-amber-500/30 bg-white dark:bg-[#0b0f1d] shadow-2xl overflow-hidden"
+                className="w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b0f1d] shadow-2xl overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* Search Input Bar */}
                 <div className="flex items-center px-4 border-b border-slate-200 dark:border-slate-800">
-                    <Search className="h-5 w-5 text-amber-500 shrink-0" />
+                    <Search className="h-5 w-5 text-brand-500 shrink-0" />
                     <input
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Type a service, case study, or tool..."
+                        placeholder="Search services, products, or pages..."
                         className="w-full bg-transparent px-3 py-4 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
                         autoFocus
                     />
@@ -99,11 +101,36 @@ export function CommandPalette() {
                     </button>
                 </div>
 
-                {/* Results List */}
                 <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+                    {company?.ai_enabled !== false && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setIsOpen(false);
+                                window.dispatchEvent(new CustomEvent('sheba:open-ai-chat'));
+                            }}
+                            className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/60 text-left transition-colors cursor-pointer group"
+                        >
+                            <div className="flex items-center gap-3">
+                                <div className="h-8 w-8 rounded-lg bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+                                    <Bot className="h-4 w-4" />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                                        Chat with Sheba AI
+                                    </p>
+                                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                                        Business Assistant
+                                    </span>
+                                </div>
+                            </div>
+                            <ArrowRight className="h-4 w-4 text-slate-400" />
+                        </button>
+                    )}
+
                     {filtered.length === 0 ? (
                         <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-                            No matching pages found for "{query}". Try "ERP" or "AI".
+                            No matching pages found for &ldquo;{query}&rdquo;.
                         </div>
                     ) : (
                         filtered.map((item) => {
@@ -116,7 +143,7 @@ export function CommandPalette() {
                                     className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/60 text-left transition-colors cursor-pointer group"
                                 >
                                     <div className="flex items-center gap-3">
-                                        <div className="h-8 w-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                                        <div className="h-8 w-8 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
                                             <Icon className="h-4 w-4" />
                                         </div>
                                         <div>
@@ -135,9 +162,8 @@ export function CommandPalette() {
                     )}
                 </div>
 
-                {/* Footer Guide */}
-                <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
-                    <span>Navigation Shortcut</span>
+                <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
+                    <span>Quick Navigation</span>
                     <div className="flex items-center gap-2">
                         <span>Press</span>
                         <kbd className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-[10px]">ESC</kbd>

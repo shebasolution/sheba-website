@@ -23,7 +23,7 @@ class LeadController extends Controller
         $type = $request->query('type');
         $view = $request->query('view', 'table'); // table or kanban
 
-        $query = Lead::with(['assignedUser', 'quoteRequest', 'notes.user'])->latest();
+        $query = Lead::with(['assignedUser', 'quoteRequest', 'notes.user', 'chatSession.messages'])->latest();
 
         if ($status && $status !== 'all') {
             $query->where('status', $status);
@@ -33,7 +33,7 @@ class LeadController extends Controller
         }
 
         $leads = $query->paginate(15)->withQueryString();
-        $allLeads = Lead::with(['assignedUser', 'quoteRequest'])->latest()->take(100)->get();
+        $allLeads = Lead::with(['assignedUser', 'quoteRequest', 'chatSession.messages'])->latest()->take(100)->get();
         $users = User::all(['id', 'name', 'email']);
 
         return Inertia::render('Admin/Leads/Index', [
@@ -60,6 +60,20 @@ class LeadController extends Controller
         $lead->update(['status' => $validated['status']]);
 
         return redirect()->back()->with('success', "Lead #{$lead->id} updated to {$validated['status']}.");
+    }
+
+    /**
+     * Update lead follow-up status.
+     */
+    public function updateFollowUp(Request $request, Lead $lead): RedirectResponse
+    {
+        $validated = $request->validate([
+            'follow_up_status' => ['required', 'in:pending,scheduled,followed_up,closed'],
+        ]);
+
+        $lead->update(['follow_up_status' => $validated['follow_up_status']]);
+
+        return redirect()->back()->with('success', "Lead #{$lead->id} follow-up updated to {$validated['follow_up_status']}.");
     }
 
     /**
@@ -96,7 +110,7 @@ class LeadController extends Controller
             'Expires' => '0',
         ];
 
-        $columns = ['ID', 'Type', 'Name', 'Email', 'Phone', 'Company', 'Service', 'Budget', 'Timeline', 'Status', 'Date'];
+        $columns = ['ID', 'Type', 'Source', 'Name', 'Email', 'Phone', 'Company', 'Service/Product', 'Budget', 'Timeline', 'Status', 'Follow-up Status', 'Consent', 'Date'];
 
         $callback = function () use ($leads, $columns) {
             $file = fopen('php://output', 'w');
@@ -106,6 +120,7 @@ class LeadController extends Controller
                 fputcsv($file, [
                     $l->id,
                     $l->type,
+                    $l->source ?? 'website',
                     $l->name,
                     $l->email,
                     $l->phone,
@@ -114,6 +129,8 @@ class LeadController extends Controller
                     $l->budget_range,
                     $l->timeline,
                     $l->status,
+                    $l->follow_up_status ?? 'pending',
+                    $l->consent_given ? 'Yes' : 'No',
                     $l->created_at->toDateTimeString(),
                 ]);
             }

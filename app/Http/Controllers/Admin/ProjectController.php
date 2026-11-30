@@ -26,15 +26,26 @@ class ProjectController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'client_name' => ['required', 'string', 'max:255'],
-            'category' => ['required', 'string'],
+            'category' => ['required', 'string', 'max:100'],
             'excerpt' => ['required', 'string'],
             'challenge' => ['required', 'string'],
             'solution' => ['required', 'string'],
             'tech_stack' => ['nullable', 'array'],
+            'tech_stack.*' => ['string', 'max:100'],
             'results' => ['nullable', 'array'],
-            'live_url' => ['nullable', 'url'],
+            'results.*.metric' => ['required', 'string', 'max:100'],
+            'results.*.label' => ['required', 'string', 'max:255'],
+            'live_url' => ['nullable', 'url', 'max:255'],
             'is_featured' => ['boolean'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string'],
         ]);
+
+        $validated['results'] = collect($validated['results'] ?? [])
+            ->filter(fn ($row) => ! empty(trim((string) ($row['metric'] ?? ''))) && ! empty(trim((string) ($row['label'] ?? ''))))
+            ->values()
+            ->all();
 
         $slug = Str::slug($validated['title']);
         $originalSlug = $slug;
@@ -45,7 +56,7 @@ class ProjectController extends Controller
 
         Project::create(array_merge($validated, [
             'slug' => $slug,
-            'sort_order' => Project::max('sort_order') + 1,
+            'sort_order' => $validated['sort_order'] ?? ((int) Project::max('sort_order') + 1),
         ]));
 
         return redirect()->back()->with('success', 'Project created successfully.');
@@ -56,16 +67,26 @@ class ProjectController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'client_name' => ['required', 'string', 'max:255'],
-            'category' => ['required', 'string'],
+            'category' => ['required', 'string', 'max:100'],
             'excerpt' => ['required', 'string'],
             'challenge' => ['required', 'string'],
             'solution' => ['required', 'string'],
             'tech_stack' => ['nullable', 'array'],
+            'tech_stack.*' => ['string', 'max:100'],
             'results' => ['nullable', 'array'],
-            'live_url' => ['nullable', 'url'],
+            'results.*.metric' => ['required', 'string', 'max:100'],
+            'results.*.label' => ['required', 'string', 'max:255'],
+            'live_url' => ['nullable', 'url', 'max:255'],
             'is_featured' => ['boolean'],
-            'sort_order' => ['integer'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string'],
         ]);
+
+        $validated['results'] = collect($validated['results'] ?? [])
+            ->filter(fn ($row) => ! empty(trim((string) ($row['metric'] ?? ''))) && ! empty(trim((string) ($row['label'] ?? ''))))
+            ->values()
+            ->all();
 
         $project->update($validated);
 

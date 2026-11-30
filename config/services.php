@@ -35,4 +35,23 @@ return [
         ],
     ],
 
+    'claude' => [
+        'key' => env('CLAUDE_API_KEY'),
+        'model' => env('CLAUDE_MODEL', 'claude-3-5-sonnet-20241022'),
+    ],
+
+    'openai' => [
+        'key' => env('OPENAI_API_KEY'),
+        'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
+    ],
+
+    'whatsapp' => [
+        'number' => env('WHATSAPP_NUMBER', '251911000000'),
+    ],
+
+    'company' => [
+        'phone' => env('COMPANY_PHONE', '+251 911 000 000'),
+        'email' => env('CONTACT_EMAIL', 'contact@shebasolution.com'),
+    ],
+
 ];

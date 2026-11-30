@@ -25,6 +25,9 @@ class AdminPagesTest extends TestCase
         $pages = [
             '/admin/dashboard' => 'Admin/Dashboard',
             '/admin/leads' => 'Admin/Leads/Index',
+            '/admin/ai-assistant' => 'Admin/AiAssistant/Index',
+            '/admin/products' => 'Admin/Products/Index',
+            '/admin/announcements' => 'Admin/Announcements/Index',
             '/admin/services' => 'Admin/Services/Index',
             '/admin/portfolio' => 'Admin/Portfolio/Index',
             '/admin/blog' => 'Admin/Blog/Index',
@@ -145,5 +148,47 @@ class AdminPagesTest extends TestCase
         $deleteResponse = $this->actingAs($this->admin)->delete("/admin/clients/{$client->id}");
         $deleteResponse->assertRedirect();
         $this->assertDatabaseMissing('clients', ['id' => $client->id]);
+    }
+
+    public function test_admin_can_manage_products_announcements_and_ai_assistant(): void
+    {
+        $fakeImg = UploadedFile::fake()->image('sheba_product.png');
+
+        // 1. Create Product with image
+        $this->actingAs($this->admin)->post('/admin/products', [
+            'name' => 'Sheba Inventory Pro',
+            'category' => 'Enterprise',
+            'tagline' => 'Inventory automation module',
+            'description' => 'Tracks stock movements cleanly.',
+            'is_featured' => true,
+            'is_published' => true,
+            'image' => $fakeImg,
+        ])->assertRedirect();
+        $this->assertDatabaseHas('products', ['name' => 'Sheba Inventory Pro']);
+
+        // 2. Create Announcement
+        $this->actingAs($this->admin)->post('/admin/announcements', [
+            'title' => 'New Odoo Localization Release',
+            'summary' => 'Updated reporting module now available.',
+            'badge' => 'New',
+            'is_published' => true,
+        ])->assertRedirect();
+        $this->assertDatabaseHas('announcements', ['title' => 'New Odoo Localization Release']);
+
+        // 3. Manage AI Settings & Knowledge Source (verify no secret leaks)
+        $aiPage = $this->actingAs($this->admin)->get('/admin/ai-assistant');
+        $aiPage->assertStatus(200);
+        $aiPage->assertDontSee('CLAUDE_API_KEY=');
+
+        $this->actingAs($this->admin)->post('/admin/ai-assistant/knowledge', [
+            'title' => 'Enterprise SLA Standard',
+            'category' => 'policy',
+            'content' => 'Sheba Solutions provides dedicated post-launch support plans.',
+            'keywords_input' => 'support, sla, maintenance',
+            'priority' => 10,
+            'is_approved' => true,
+            'is_active' => true,
+        ])->assertRedirect();
+        $this->assertDatabaseHas('ai_knowledge_sources', ['title' => 'Enterprise SLA Standard']);
     }
 }

@@ -1,24 +1,22 @@
 {
   "nav": {
-    "services": "አገልግሎቶች",
-    "portfolio": "የተሰሩ ስራዎች",
+    "home": "መነሻ",
     "about": "ስለ እኛ",
-    "blog": "ፅሁፎች",
-    "careers": "ስራዎች",
+    "services": "አገልግሎቶች",
+    "products": "ምርቶች",
+    "portfolio": "የተሰሩ ስራዎች",
     "contact": "ያግኙን",
-    "getQuote": "የዋጋ ግምት",
-    "admin": "አስተዳዳሪ"
+    "chatAi": "ከሼባ AI ጋር ያውሩ"
   },
   "hero": {
     "tagline": "ለሚያድጉ ንግዶች ብልህ ሶፍትዌር እና የዲጂታል ስርዓቶች።",
-    "subheading": "ለኢትዮጵያና አለም አቀፍ ድርጅቶች ዘመናዊ የኢአርፒ፣ የሞባይል፣ የድረ-ገጽ እና አርቴፊሻል ኢንተለጀንስ (AI) ቴክኖሎጂዎችን እንገነባለን።",
+    "subheading": "ለንግዶችና ድርጅቶች ዘመናዊ ሶፍትዌር፣ የኢአርፒ እና Odoo ስርዓቶችን እንዲሁም አርቴፊሻል ኢንተለጀንስ (AI) መፍትሄዎችን እንገነባለን።",
     "ctaExplore": "አገልግሎቶችን ይመልከቱ",
-    "ctaQuote": "የዋጋ ግምት ያሰሉ"
+    "ctaStart": "ፕሮጀክት ይጀምሩ"
   },
   "common": {
-    "readMore": "ተጨማሪ ያንብቡ",
-    "viewProject": "ዝርዝር ይመልከቱ",
-    "requestDemo": "ሙከራ ይጠይቁ",
+    "readMore": "ተጨማሪ ይመልከቱ",
+    "viewProduct": "ምርቱን ይመልከቱ",
     "contactUs": "ያግኙን",
     "whatsappUs": "በዋትስአፕ ያውሩ",
     "light": "ብርሃን",

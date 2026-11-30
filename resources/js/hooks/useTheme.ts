@@ -40,6 +40,9 @@ export function applyBrandColorToDOM(hex: string) {
     root.style.setProperty('--brand-700', `color-mix(in srgb, ${hex} 70%, black)`);
     root.style.setProperty('--brand-800', `color-mix(in srgb, ${hex} 50%, black)`);
     root.style.setProperty('--brand-900', `color-mix(in srgb, ${hex} 30%, black)`);
+    root.style.removeProperty('--header-bg');
+    root.style.removeProperty('--header-bg-scrolled');
+    root.style.removeProperty('--header-border');
 }
 
 export function useTheme() {

@@ -7,140 +7,274 @@ use App\Models\ChatMessage;
 use App\Models\ChatSession;
 use App\Models\Lead;
 use App\Models\Setting;
+use App\Services\ShebaAiService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 class ChatAssistantController extends Controller
 {
+    public function __construct(
+        protected ShebaAiService $aiService
+    ) {}
+
     /**
-     * Handle incoming chat message from the AI assistant widget.
+     * Handle incoming chat message from the Sheba AI assistant widget.
      */
     public function send(Request $request): JsonResponse
     {
-        // 1. IP rate limiting (max 15 messages per 5 minutes per IP)
-        $throttleKey = 'chat-assistant:'.$request->ip();
-        if (RateLimiter::tooManyAttempts($throttleKey, 15)) {
+        if (! $this->aiService->isEnabled()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Rate limit exceeded. Please wait a moment or connect directly on WhatsApp.',
-                'whatsapp_url' => 'https://wa.me/'.config('services.whatsapp.number', '251911000000'),
+                'disabled' => true,
+                'message' => 'Sheba AI is currently offline. Please reach out via our Contact page.',
+            ], 503);
+        }
+
+        // 1. IP rate limiting (max 20 messages per 5 minutes per IP)
+        $throttleKey = 'chat-assistant:'.$request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 20)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Rate limit exceeded. Please wait a moment before sending another message.',
+                'whatsapp_url' => $this->buildWhatsappUrl('Hello Sheba Solutions, I would like to discuss a project.'),
             ], 429);
         }
         RateLimiter::hit($throttleKey, 300);
 
         $validated = $request->validate([
             'session_token' => ['nullable', 'string', 'max:64'],
-            'message' => ['required', 'string', 'max:1000'],
+            'message' => ['required', 'string', 'max:1500'],
             'visitor_name' => ['nullable', 'string', 'max:255'],
             'visitor_email' => ['nullable', 'email', 'max:255'],
             'visitor_phone' => ['nullable', 'string', 'max:50'],
+            'visitor_company' => ['nullable', 'string', 'max:255'],
+            'consent_given' => ['nullable', 'boolean'],
         ]);
 
         // 2. Retrieve or create chat session
-        $token = $validated['session_token'] ?? Str::random(32);
+        $token = ! empty($validated['session_token']) ? $validated['session_token'] : Str::random(32);
         $session = ChatSession::firstOrCreate(
             ['session_token' => $token],
             [
                 'visitor_name' => $validated['visitor_name'] ?? null,
                 'visitor_email' => $validated['visitor_email'] ?? null,
                 'visitor_phone' => $validated['visitor_phone'] ?? null,
+                'visitor_company' => $validated['visitor_company'] ?? null,
                 'ip_address' => $request->ip(),
+                'status' => 'active',
             ]
         );
 
+        // Preserve inline visitor email lead capture compatibility
         if (! empty($validated['visitor_email']) && empty($session->lead_id)) {
             $session->update([
                 'visitor_name' => $validated['visitor_name'] ?? $session->visitor_name,
                 'visitor_email' => $validated['visitor_email'],
                 'visitor_phone' => $validated['visitor_phone'] ?? $session->visitor_phone,
+                'visitor_company' => $validated['visitor_company'] ?? $session->visitor_company,
             ]);
 
-            // Automatically create or link CRM Lead
             $lead = Lead::create([
                 'type' => 'ai_chat',
+                'source' => 'ai_chat',
+                'chat_session_id' => $session->id,
                 'name' => $validated['visitor_name'] ?? $session->visitor_name ?? 'Website Visitor',
                 'email' => $validated['visitor_email'],
                 'phone' => $validated['visitor_phone'] ?? $session->visitor_phone,
-                'message' => 'Lead captured via floating Sheba AI Assistant.',
+                'company' => $validated['visitor_company'] ?? $session->visitor_company,
+                'message' => $validated['message'],
                 'status' => 'new',
+                'follow_up_status' => 'pending',
+                'consent_given' => (bool) ($validated['consent_given'] ?? true),
+                'consent_given_at' => now(),
                 'metadata' => ['chat_session_id' => $session->id],
                 'ip_address' => $request->ip(),
             ]);
             $session->update(['lead_id' => $lead->id]);
         }
 
-        // Save visitor message
+        // 3. Save visitor message
         ChatMessage::create([
             'chat_session_id' => $session->id,
             'sender_type' => 'visitor',
             'message' => $validated['message'],
         ]);
 
-        // 3. Generate Assistant Response (via Claude API or Domain Intelligence Engine)
-        $apiKey = env('CLAUDE_API_KEY');
-        $systemPrompt = Setting::get(
-            'ai_system_prompt',
-            'You are Sheba AI, the intelligent virtual consultant for Sheba Solutions (shebasolution.com). We provide: 1. Sheba ERP Systems (inventory, payroll, accounting, multi-branch POS), 2. Custom Software Solutions (web & mobile), 3. AI Engineering & RAG knowledge bases, 4. Agentic AI Solutions (autonomous multi-agent workflows), 5. Cyber Security & Audits, 6. Data Analytics BI, 7. Digital Marketing. Always be concise, helpful, and professional. Mention that pricing estimates can be calculated on our /quote page or through direct WhatsApp consultation (+251 911 000 000).'
-        );
+        // 4. Generate grounded multi-turn response via ShebaAiService
+        $aiResult = $this->aiService->generateReply($session, $validated['message']);
 
-        $replyText = '';
-        if ($apiKey) {
-            try {
-                $response = Http::withHeaders([
-                    'x-api-key' => $apiKey,
-                    'anthropic-version' => '2023-06-01',
-                    'content-type' => 'application/json',
-                ])->timeout(15)->post('https://api.anthropic.com/v1/messages', [
-                    'model' => 'claude-3-5-sonnet-20241022',
-                    'max_tokens' => 400,
-                    'system' => $systemPrompt,
-                    'messages' => [
-                        ['role' => 'user', 'content' => $validated['message']],
-                    ],
-                ]);
-
-                if ($response->successful()) {
-                    $json = $response->json();
-                    $replyText = $json['content'][0]['text'] ?? '';
-                }
-            } catch (\Throwable $e) {
-                // Graceful fallback on network/API failure
-            }
-        }
-
-        // Fallback intelligent domain response if no key or API failed
-        if (empty($replyText)) {
-            $msgLower = strtolower($validated['message']);
-            if (str_contains($msgLower, 'erp') || str_contains($msgLower, 'inventory') || str_contains($msgLower, 'accounting')) {
-                $replyText = 'Sheba ERP is our unified system connecting multi-branch inventory, compliant tax accounting, HR & payroll, and mobile POS. Would you like an indicative quote or a live demo? You can also calculate your budget on our /quote page!';
-            } elseif (str_contains($msgLower, 'agent') || str_contains($msgLower, 'ai') || str_contains($msgLower, 'rag')) {
-                $replyText = 'Our AI Engineering team builds both private RAG knowledge assistants and autonomous Agentic AI multi-agent workflows capable of planning, API execution, and zero-hallucination document search. Tell me more about what you wish to automate!';
-            } elseif (str_contains($msgLower, 'cost') || str_contains($msgLower, 'price') || str_contains($msgLower, 'quote') || str_contains($msgLower, 'rate')) {
-                $replyText = 'We provide transparent milestone pricing in USD and ETB. For instance, mid-sized ERPs typically range from $9,000 to $18,000 (~1.2M - 2.4M ETB). You can run our interactive Project Cost Estimator at /quote for an instant custom calculation!';
-            } elseif (str_contains($msgLower, 'security') || str_contains($msgLower, 'audit') || str_contains($msgLower, 'hack')) {
-                $replyText = 'Our Cyber Security practice offers Zero-Trust architecture hardening, OWASP Top 10 penetration testing, and compliance verification. All Sheba software models these rigorous security principles.';
-            } elseif (str_contains($msgLower, 'contact') || str_contains($msgLower, 'phone') || str_contains($msgLower, 'whatsapp') || str_contains($msgLower, 'human')) {
-                $replyText = 'You can reach our engineering director directly on WhatsApp at +251 911 000 000, email us at contact@shebasolution.com, or leave your phone/email right here and we will reach out!';
-            } else {
-                $replyText = "Hello! I'm Sheba AI. We engineer intelligent enterprise ERPs, bespoke software, Agentic AI, and cyber security systems for organizations in East Africa and globally. How can I assist your project today?";
-            }
-        }
-
-        // Save bot response
-        ChatMessage::create([
+        // 5. Save bot response with grounded source metadata & diagnostics
+        $botMsg = ChatMessage::create([
             'chat_session_id' => $session->id,
             'sender_type' => 'bot',
-            'message' => $replyText,
+            'message' => $aiResult['reply'],
+            'sources' => $aiResult['sources'],
+            'provider' => $aiResult['provider'],
+            'is_error' => $aiResult['is_error'],
+            'error_message' => $aiResult['error_message'],
+        ]);
+
+        $session->update([
+            'last_message_at' => now(),
+            'message_count' => $session->messages()->count(),
+            'interested_item' => $aiResult['suggested_topic'] ?: $session->interested_item,
         ]);
 
         return response()->json([
             'success' => true,
             'session_token' => $session->session_token,
-            'reply' => $replyText,
-            'whatsapp_url' => 'https://wa.me/251911000000?text='.urlencode('Hello Sheba Solutions, following up from website chat: '.$validated['message']),
+            'reply' => $aiResult['reply'],
+            'sources' => $aiResult['sources'],
+            'show_lead_capture' => $aiResult['show_lead_capture'],
+            'suggested_topic' => $aiResult['suggested_topic'],
+            'lead_captured' => ! empty($session->lead_id),
+            'created_at' => $botMsg->created_at?->toIso8601String(),
+            'whatsapp_url' => $this->buildWhatsappUrl('Hello Sheba Solutions, following up from website chat: '.$validated['message']),
         ]);
+    }
+
+    /**
+     * Load persisted conversation history for a visitor's session token.
+     */
+    public function showSession(string $token): JsonResponse
+    {
+        if (! $this->aiService->isEnabled()) {
+            return response()->json(['success' => false, 'disabled' => true], 503);
+        }
+
+        $session = ChatSession::where('session_token', $token)->first();
+        if (! $session) {
+            return response()->json([
+                'success' => true,
+                'found' => false,
+                'messages' => [],
+                'lead_captured' => false,
+            ]);
+        }
+
+        $messages = $session->messages()
+            ->whereIn('sender_type', ['visitor', 'bot'])
+            ->get(['id', 'sender_type', 'message', 'sources', 'created_at'])
+            ->map(fn (ChatMessage $m) => [
+                'id' => $m->id,
+                'sender' => $m->sender_type === 'visitor' ? 'visitor' : 'bot',
+                'text' => $m->message,
+                'sources' => $m->sources ?? [],
+                'created_at' => $m->created_at?->toIso8601String(),
+            ]);
+
+        return response()->json([
+            'success' => true,
+            'found' => true,
+            'session_token' => $session->session_token,
+            'messages' => $messages,
+            'lead_captured' => ! empty($session->lead_id),
+            'suggested_topic' => $session->interested_item,
+        ]);
+    }
+
+    /**
+     * Capture a consent-verified business inquiry / lead from inside the Sheba AI chat window.
+     */
+    public function submitLead(Request $request): JsonResponse
+    {
+        $throttleKey = 'chat-lead-submit:'.$request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 6)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Too many submissions. Please wait a few minutes and try again.',
+            ], 429);
+        }
+        RateLimiter::hit($throttleKey, 600);
+
+        $validated = $request->validate([
+            'session_token' => ['nullable', 'string', 'max:64'],
+            'name' => ['required', 'string', 'max:255'],
+            'company' => ['nullable', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'interested_item' => ['nullable', 'string', 'max:255'],
+            'project_description' => ['required', 'string', 'max:2500'],
+            'consent_given' => ['accepted'],
+        ], [
+            'consent_given.accepted' => 'Please confirm consent so we can use your contact details to respond to your inquiry.',
+        ]);
+
+        $token = ! empty($validated['session_token']) ? $validated['session_token'] : Str::random(32);
+        $session = ChatSession::firstOrCreate(
+            ['session_token' => $token],
+            [
+                'ip_address' => $request->ip(),
+                'status' => 'lead_captured',
+            ]
+        );
+
+        $session->update([
+            'visitor_name' => $validated['name'],
+            'visitor_email' => $validated['email'],
+            'visitor_phone' => $validated['phone'] ?? null,
+            'visitor_company' => $validated['company'] ?? null,
+            'interested_item' => $validated['interested_item'] ?? $session->interested_item,
+            'status' => 'lead_captured',
+        ]);
+
+        $lead = Lead::create([
+            'type' => 'ai_chat',
+            'source' => 'ai_chat',
+            'chat_session_id' => $session->id,
+            'name' => $validated['name'],
+            'company' => $validated['company'] ?? null,
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
+            'service_interested' => $validated['interested_item'] ?? null,
+            'message' => $validated['project_description'],
+            'status' => 'new',
+            'follow_up_status' => 'pending',
+            'consent_given' => true,
+            'consent_given_at' => now(),
+            'metadata' => [
+                'chat_session_id' => $session->id,
+                'session_token' => $session->session_token,
+            ],
+            'ip_address' => $request->ip(),
+        ]);
+
+        $session->update([
+            'lead_id' => $lead->id,
+            'last_message_at' => now(),
+        ]);
+
+        $confirmationText = "Thank you, {$validated['name']}! Your inquiry".
+            (! empty($validated['interested_item']) ? " regarding {$validated['interested_item']}" : '').
+            ' has been saved. Our team will review your requirements and follow up via email or phone shortly.';
+
+        $botMsg = ChatMessage::create([
+            'chat_session_id' => $session->id,
+            'sender_type' => 'bot',
+            'message' => $confirmationText,
+            'provider' => 'system_lead_capture',
+        ]);
+
+        $session->update(['message_count' => $session->messages()->count()]);
+
+        return response()->json([
+            'success' => true,
+            'session_token' => $session->session_token,
+            'lead_id' => $lead->id,
+            'confirmation_message' => $confirmationText,
+            'created_at' => $botMsg->created_at?->toIso8601String(),
+        ]);
+    }
+
+    protected function buildWhatsappUrl(string $text): string
+    {
+        $rawNumber = Setting::get('contact_whatsapp')
+            ?? Setting::get('whatsapp_number')
+            ?? config('services.whatsapp.number', '251911000000');
+        $digits = preg_replace('/[^0-9]/', '', (string) $rawNumber) ?: '251911000000';
+
+        return 'https://wa.me/'.$digits.'?text='.urlencode($text);
     }
 }

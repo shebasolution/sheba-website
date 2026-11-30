@@ -109,33 +109,38 @@ export function ServicesExplorer({ services }: ServicesExplorerProps) {
                             )}
 
                             <div className="pt-4 flex flex-wrap items-center gap-3">
-                                <Button asChild variant="gold">
+                                <Button asChild variant="brandGradient" className="rounded-xl">
                                     <Link href={`/services/${activeService.slug}`}>
-                                        Deep Dive Architecture <ArrowRight className="h-4 w-4 ml-1" />
+                                        View Service Details <ArrowRight className="h-4 w-4 ml-1" />
                                     </Link>
                                 </Button>
-                                <Button asChild variant="outline">
-                                    <Link href="/quote">
-                                        Estimate {activeService.name} Cost
+                                <Button asChild variant="outline" className="rounded-xl">
+                                    <Link href={`/contact?interest=${encodeURIComponent(activeService.name)}`}>
+                                        Start a Project
                                     </Link>
                                 </Button>
                             </div>
                         </div>
 
                         {/* Right: Abstract Dynamic Graphic */}
-                        <div className="lg:col-span-5 relative flex items-center justify-center min-h-[280px] rounded-2xl bg-gradient-to-br from-amber-500/10 via-cyan-500/5 to-slate-900/40 border border-amber-500/15 p-6 overflow-hidden">
+                        <div className="lg:col-span-5 relative flex items-center justify-center min-h-[280px] rounded-2xl sheba-card-gradient border border-brand-500/20 p-6 overflow-hidden">
                             {/* Decorative Grid Lines */}
-                            <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]" />
+                            <div className="absolute inset-0 sheba-dot-pattern opacity-40 dark:opacity-25 pointer-events-none" />
 
                             {/* Service Motif Centerpiece */}
-                            <div className="relative z-10 flex flex-col items-center text-center p-6 rounded-2xl bg-white/70 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 shadow-xl max-w-xs">
-                                <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-500/20 mb-4 animate-pulse">
+                            <div className="relative z-10 flex flex-col items-center text-center p-6 rounded-2xl bg-white/90 dark:bg-slate-950/85 border border-brand-500/20 dark:border-slate-800 shadow-lg max-w-xs">
+                                <div
+                                    className="h-16 w-16 rounded-2xl text-white flex items-center justify-center shadow-lg mb-4"
+                                    style={{
+                                        background: 'linear-gradient(135deg, var(--brand-primary, #107f77) 0%, #06b6d4 100%)',
+                                    }}
+                                >
                                     {React.createElement(iconMap[activeService.icon] || Code2, { className: 'h-8 w-8' })}
                                 </div>
-                                <span className="text-xs font-bold font-mono text-amber-500 uppercase tracking-widest">
+                                <span className="text-xs font-bold font-mono text-brand-600 dark:text-brand-400 uppercase tracking-widest">
                                     {activeService.slug.replace(/-/g, ' ')}
                                 </span>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">
+                                <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 font-medium">
                                     {activeService.tagline}
                                 </p>
                             </div>

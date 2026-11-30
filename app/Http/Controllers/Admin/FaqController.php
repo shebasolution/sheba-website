@@ -36,6 +36,25 @@ class FaqController extends Controller
         return redirect()->back()->with('success', 'FAQ created.');
     }
 
+    public function update(Request $request, Faq $faq): RedirectResponse
+    {
+        $validated = $request->validate([
+            'category' => ['required', 'string', 'max:100'],
+            'question' => ['required', 'string', 'max:255'],
+            'answer' => ['required', 'string'],
+            'is_active' => ['boolean'],
+        ]);
+
+        $faq->update([
+            'category' => $validated['category'],
+            'question' => $validated['question'],
+            'answer' => $validated['answer'],
+            'is_active' => $request->boolean('is_active', $faq->is_active),
+        ]);
+
+        return redirect()->back()->with('success', 'FAQ updated.');
+    }
+
     public function destroy(Faq $faq): RedirectResponse
     {
         $faq->delete();

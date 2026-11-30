@@ -7,6 +7,15 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import {
+    DataTable,
+    TableBody,
+    TableCell,
+    TableEmptyState,
+    TableHead,
+    TableHeadCell,
+    TableRow,
+} from '@/components/ui/table';
 import { toUrl } from '@/lib/url';
 import {
     Save,
@@ -302,113 +311,118 @@ export default function Index({ blocks = [], pages = [], menus = [] }: PagesInde
             {/* ==================================================== */}
             {activeTab === 'pages' && (
                 <div className="space-y-4">
-                    <Card className="overflow-hidden">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-xs">
-                                <thead className="bg-slate-100 dark:bg-slate-800/60 uppercase font-semibold text-slate-500 text-[10px] tracking-wider">
-                                    <tr>
-                                        <th className="px-5 py-3.5">Page Title & Subtitle</th>
-                                        <th className="px-5 py-3.5">Route / Slug</th>
-                                        <th className="px-5 py-3.5">Type & Layout</th>
-                                        <th className="px-5 py-3.5">Status</th>
-                                        <th className="px-5 py-3.5">SEO Meta Title</th>
-                                        <th className="px-5 py-3.5 text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                                    {safePages.map((page) => {
-                                        const publicUrl = page.slug === 'home' ? '/' : `/${page.slug}`;
-                                        return (
-                                            <tr key={page.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                                <td className="px-5 py-3.5">
-                                                    <div className="font-bold text-slate-900 dark:text-white text-sm">
-                                                        {page.title}
+                    <DataTable>
+                        <TableHead>
+                            <tr>
+                                <TableHeadCell>Page Title &amp; Subtitle</TableHeadCell>
+                                <TableHeadCell>Route / Slug</TableHeadCell>
+                                <TableHeadCell>Type &amp; Layout</TableHeadCell>
+                                <TableHeadCell>Status</TableHeadCell>
+                                <TableHeadCell>SEO Meta Title</TableHeadCell>
+                                <TableHeadCell className="text-right">Actions</TableHeadCell>
+                            </tr>
+                        </TableHead>
+                        <TableBody>
+                            {safePages.length > 0 ? (
+                                safePages.map((page) => {
+                                    const publicUrl = page.slug === 'home' ? '/' : `/${page.slug}`;
+                                    return (
+                                        <TableRow key={page.id}>
+                                            <TableCell>
+                                                <div className="font-bold text-slate-900 dark:text-white text-sm">
+                                                    {page.title}
+                                                </div>
+                                                {page.subtitle && (
+                                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
+                                                        {page.subtitle}
                                                     </div>
-                                                    {page.subtitle && (
-                                                        <div className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
-                                                            {page.subtitle}
-                                                        </div>
-                                                    )}
-                                                </td>
+                                                )}
+                                            </TableCell>
 
-                                                <td className="px-5 py-3.5">
-                                                    <code className="text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded font-mono text-[11px]">
-                                                        {publicUrl}
-                                                    </code>
-                                                </td>
+                                            <TableCell>
+                                                <code className="text-brand-600 dark:text-brand-400 bg-brand-500/10 px-2 py-0.5 rounded-md font-mono text-[11px]">
+                                                    {publicUrl}
+                                                </code>
+                                            </TableCell>
 
-                                                <td className="px-5 py-3.5">
-                                                    <div className="flex items-center gap-1.5">
-                                                        {page.is_system ? (
-                                                            <Badge variant="outline" className="text-[10px] border-blue-500/30 text-blue-500 font-semibold">
-                                                                Core System
-                                                            </Badge>
-                                                        ) : (
-                                                            <Badge variant="outline" className="text-[10px] border-emerald-500/30 text-emerald-500 font-semibold">
-                                                                Custom Page
-                                                            </Badge>
-                                                        )}
-                                                        <span className="text-[10px] text-slate-400 capitalize">
-                                                            ({page.layout})
-                                                        </span>
-                                                    </div>
-                                                </td>
-
-                                                <td className="px-5 py-3.5">
-                                                    {page.is_published ? (
-                                                        <span className="inline-flex items-center gap-1 text-emerald-500 font-medium text-[11px]">
-                                                            <CheckCircle2 className="w-3.5 h-3.5" /> Published
-                                                        </span>
+                                            <TableCell>
+                                                <div className="flex items-center gap-1.5">
+                                                    {page.is_system ? (
+                                                        <Badge variant="outline" className="text-[10px] border-blue-500/30 text-blue-600 dark:text-blue-400 font-semibold">
+                                                            Core System
+                                                        </Badge>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1 text-slate-400 font-medium text-[11px]">
-                                                            <XCircle className="w-3.5 h-3.5" /> Draft
-                                                        </span>
+                                                        <Badge variant="success" className="text-[10px] font-semibold">
+                                                            Custom Page
+                                                        </Badge>
                                                     )}
-                                                </td>
+                                                    <span className="text-[10px] text-slate-500 dark:text-slate-400 capitalize">
+                                                        ({page.layout})
+                                                    </span>
+                                                </div>
+                                            </TableCell>
 
-                                                <td className="px-5 py-3.5 text-slate-500 text-[11px] max-w-xs truncate">
-                                                    {page.meta_title || 'Default SEO'}
-                                                </td>
+                                            <TableCell>
+                                                {page.is_published ? (
+                                                    <Badge variant="success" className="inline-flex items-center gap-1 text-[10px]">
+                                                        <CheckCircle2 className="w-3 h-3" /> Published
+                                                    </Badge>
+                                                ) : (
+                                                    <Badge variant="outline" className="inline-flex items-center gap-1 text-[10px] text-slate-500">
+                                                        <XCircle className="w-3 h-3" /> Draft
+                                                    </Badge>
+                                                )}
+                                            </TableCell>
 
-                                                <td className="px-5 py-3.5 text-right">
-                                                    <div className="flex items-center justify-end gap-1.5">
-                                                        <a
-                                                            href={toUrl(publicUrl)}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-                                                            title="Live Preview"
-                                                        >
-                                                            <ExternalLink className="w-3.5 h-3.5" />
-                                                        </a>
+                                            <TableCell className="text-slate-500 dark:text-slate-400 text-[11px] max-w-xs truncate">
+                                                {page.meta_title || 'Default SEO'}
+                                            </TableCell>
+
+                                            <TableCell className="text-right">
+                                                <div className="flex items-center justify-end gap-1.5">
+                                                    <a
+                                                        href={toUrl(publicUrl)}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="p-1.5 rounded-lg text-slate-400 hover:text-brand-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                                        title="Live Preview"
+                                                    >
+                                                        <ExternalLink className="w-3.5 h-3.5" />
+                                                    </a>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        className="h-7 px-2 text-xs"
+                                                        onClick={() => openEditPageModal(page)}
+                                                    >
+                                                        <Edit3 className="w-3.5 h-3.5 mr-1" />
+                                                        Edit
+                                                    </Button>
+                                                    {!page.is_system && (
                                                         <Button
                                                             variant="outline"
                                                             size="sm"
-                                                            className="h-7 px-2 text-xs"
-                                                            onClick={() => openEditPageModal(page)}
+                                                            className="h-7 px-2 text-xs text-red-500 hover:text-red-600 hover:border-red-500/40"
+                                                            onClick={() => handleDeletePage(page)}
                                                         >
-                                                            <Edit3 className="w-3.5 h-3.5 mr-1" />
-                                                            Edit
+                                                            <Trash2 className="w-3.5 h-3.5" />
                                                         </Button>
-                                                        {!page.is_system && (
-                                                            <Button
-                                                                variant="outline"
-                                                                size="sm"
-                                                                className="h-7 px-2 text-xs text-red-500 hover:text-red-600"
-                                                                onClick={() => handleDeletePage(page)}
-                                                            >
-                                                                <Trash2 className="w-3.5 h-3.5" />
-                                                            </Button>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-                    </Card>
+                                                    )}
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    );
+                                })
+                            ) : (
+                                <TableEmptyState
+                                    colSpan={6}
+                                    icon={<FileText className="w-5 h-5" />}
+                                    title="No pages found"
+                                    description="Create custom pages or manage system routes from here."
+                                />
+                            )}
+                        </TableBody>
+                    </DataTable>
                 </div>
             )}
 
@@ -435,7 +449,7 @@ export default function Index({ blocks = [], pages = [], menus = [] }: PagesInde
                                     }`}
                                 >
                                     <div className="font-bold text-xs">{menu.name}</div>
-                                    <div className="flex items-center justify-between text-[10px] text-slate-500 mt-1">
+                                    <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 mt-1">
                                         <span className="font-mono">{menu.location}</span>
                                         <span>{(menu.items?.length ?? 0)} links</span>
                                     </div>
@@ -452,7 +466,7 @@ export default function Index({ blocks = [], pages = [], menus = [] }: PagesInde
                                     <Compass className="w-5 h-5 text-amber-500" />
                                     {activeMenu?.name || 'Menu Editor'}
                                 </h3>
-                                <p className="text-xs text-slate-500 mt-0.5">
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                                     Target location key: <span className="font-mono text-amber-500 font-bold">{activeMenu?.location}</span>
                                 </p>
                             </div>
@@ -489,7 +503,7 @@ export default function Index({ blocks = [], pages = [], menus = [] }: PagesInde
                                                         <span className="text-[10px] text-slate-400 font-mono">(new tab)</span>
                                                     )}
                                                 </div>
-                                                <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+                                                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
                                                     {item.url}
                                                 </div>
                                             </div>
@@ -582,36 +596,69 @@ export default function Index({ blocks = [], pages = [], menus = [] }: PagesInde
                             {/* Array of metrics (e.g. Stats) */}
                             {block.content && Array.isArray(block.content) && (
                                 <div className="space-y-3">
-                                    <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">
-                                        Metrics & Values
-                                    </label>
+                                    <div className="flex items-center justify-between">
+                                        <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">
+                                            Metrics &amp; Numbers
+                                        </label>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => {
+                                                const updated = [...(editingBlocks[block.id] || []), { value: '', label: '', suffix: '' }];
+                                                setEditingBlocks((prev) => ({
+                                                    ...prev,
+                                                    [block.id]: updated,
+                                                }));
+                                            }}
+                                        >
+                                            <Plus className="w-3.5 h-3.5 mr-1" />
+                                            Add Metric
+                                        </Button>
+                                    </div>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         {(editingBlocks[block.id] || []).map((item: any, idx: number) => (
                                             <div
                                                 key={idx}
-                                                className="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 space-y-2"
+                                                className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2 relative"
                                             >
-                                                <div>
-                                                    <span className="text-[10px] text-slate-500 uppercase font-bold">
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">
                                                         Metric Value
                                                     </span>
-                                                    <Input
-                                                        value={item.value || ''}
-                                                        onChange={(e) => {
-                                                            const updated = [...(editingBlocks[block.id] || [])];
-                                                            updated[idx] = { ...updated[idx], value: e.target.value };
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            const updated = (editingBlocks[block.id] || []).filter((_: any, i: number) => i !== idx);
                                                             setEditingBlocks((prev) => ({
                                                                 ...prev,
                                                                 [block.id]: updated,
                                                             }));
                                                         }}
-                                                    />
+                                                        className="text-red-500 hover:text-red-600 p-0.5"
+                                                        title="Remove metric"
+                                                    >
+                                                        <Trash2 className="w-3.5 h-3.5" />
+                                                    </button>
                                                 </div>
+                                                <Input
+                                                    placeholder="e.g. 45+"
+                                                    value={item.value || ''}
+                                                    onChange={(e) => {
+                                                        const updated = [...(editingBlocks[block.id] || [])];
+                                                        updated[idx] = { ...updated[idx], value: e.target.value };
+                                                        setEditingBlocks((prev) => ({
+                                                            ...prev,
+                                                            [block.id]: updated,
+                                                        }));
+                                                    }}
+                                                />
                                                 <div>
-                                                    <span className="text-[10px] text-slate-500 uppercase font-bold">
+                                                    <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">
                                                         Metric Label
                                                     </span>
                                                     <Input
+                                                        placeholder="e.g. Enterprise Deployments"
                                                         value={item.label || ''}
                                                         onChange={(e) => {
                                                             const updated = [...(editingBlocks[block.id] || [])];

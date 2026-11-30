@@ -25,6 +25,9 @@ import {
     Image,
     Bell,
     Globe,
+    Box,
+    Bot,
+    Megaphone,
 } from 'lucide-react';
 
 interface AdminLayoutProps {
@@ -41,9 +44,12 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
 
     const navigation = [
         { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
-        { name: 'Leads & Quotes', href: '/admin/leads', icon: Inbox, badge: 'New' },
+        { name: 'Leads & CRM', href: '/admin/leads', icon: Inbox, badge: 'New' },
+        { name: 'Sheba AI Center', href: '/admin/ai-assistant', icon: Bot },
+        { name: 'Products CMS', href: '/admin/products', icon: Box },
         { name: 'Services CMS', href: '/admin/services', icon: Layers },
         { name: 'Portfolio CMS', href: '/admin/portfolio', icon: FolderKanban },
+        { name: 'Announcements', href: '/admin/announcements', icon: Megaphone },
         { name: 'Blog & Articles', href: '/admin/blog', icon: FileText },
         { name: 'Pages & Menus', href: '/admin/pages', icon: Globe },
         { name: 'Testimonials', href: '/admin/testimonials', icon: MessageSquareQuote },
@@ -66,15 +72,15 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
     ];
 
     return (
-        <div className="min-h-screen bg-slate-100 dark:bg-[#070a10] text-slate-900 dark:text-slate-100 flex flex-col md:flex-row pb-16 md:pb-0">
+        <div className="min-h-screen sheba-light-gradient text-slate-900 dark:text-slate-100 flex flex-col md:flex-row pb-16 md:pb-0">
             {/* Desktop Sidebar */}
-            <aside className="hidden md:flex flex-col w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b0f1d] shrink-0 sticky top-0 h-screen overflow-y-auto">
-                <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <aside className="hidden md:flex flex-col w-64 border-r border-brand-500/15 dark:border-slate-800 sheba-header-gradient backdrop-blur-xl shrink-0 sticky top-0 h-screen overflow-y-auto">
+                <div className="p-5 border-b border-brand-500/15 dark:border-slate-800 flex items-center justify-between">
                     <Logo />
                 </div>
 
                 <div className="px-4 py-3">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-400">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         Administration
                     </span>
                 </div>
@@ -88,18 +94,18 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
                                 key={item.name}
                                 href={item.href}
                                 className={cn(
-                                    'flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                                    'flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-all',
                                     isActive
-                                        ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold'
-                                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
+                                        ? 'bg-brand-500/12 border border-brand-500/25 text-brand-700 dark:text-brand-300 font-semibold shadow-2xs'
+                                        : 'border border-transparent text-slate-700 dark:text-slate-200 hover:bg-brand-500/[0.06] dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white'
                                 )}
                             >
                                 <div className="flex items-center gap-3">
-                                    <Icon className={cn('h-4 w-4', isActive ? 'text-amber-500' : 'text-slate-500')} />
+                                    <Icon className={cn('h-4 w-4', isActive ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400')} />
                                     <span>{item.name}</span>
                                 </div>
                                 {item.badge && (
-                                    <span className="bg-amber-500 text-[var(--brand-foreground,#ffffff)] text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                                    <span className="bg-brand-500 text-[var(--brand-foreground,#ffffff)] text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                                         {item.badge}
                                     </span>
                                 )}
@@ -109,10 +115,10 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
                 </nav>
 
                 {/* User info & quick logout */}
-                <div className="p-4 border-t border-slate-200 dark:border-slate-800">
+                <div className="p-4 border-t border-brand-500/15 dark:border-slate-800">
                     <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-2.5">
-                            <div className="h-8 w-8 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs uppercase">
+                            <div className="h-8 w-8 rounded-full bg-brand-500/15 border border-brand-500/25 text-brand-700 dark:text-brand-300 flex items-center justify-center font-bold text-xs uppercase">
                                 {auth?.user?.name ? auth.user.name.slice(0, 2) : 'AD'}
                             </div>
                             <div className="overflow-hidden">
@@ -143,7 +149,7 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
             {/* Main Area */}
             <div className="flex-1 flex flex-col min-w-0">
                 {/* Mobile Top Header */}
-                <header className="md:hidden flex items-center justify-between p-4 bg-white dark:bg-[#0b0f1d] border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+                <header className="md:hidden flex items-center justify-between p-4 sheba-header-gradient backdrop-blur-xl border-b border-brand-500/15 dark:border-slate-800 sticky top-0 z-30">
                     <Logo isCompact />
                     <div className="flex items-center gap-2">
                         <ThemeToggle />
@@ -159,7 +165,7 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
 
                 {/* Mobile Drawer (When Expanded) */}
                 {sidebarOpen && (
-                    <div className="md:hidden fixed inset-0 top-16 bg-white dark:bg-[#0b0f1d] z-40 p-4 overflow-y-auto">
+                    <div className="md:hidden fixed inset-0 top-16 sheba-header-gradient-scrolled backdrop-blur-xl z-40 p-4 overflow-y-auto">
                         <nav className="space-y-1">
                             {navigation.map((item) => {
                                 const Icon = item.icon;
@@ -172,7 +178,7 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
                                         className={cn(
                                             'flex items-center justify-between p-3 rounded-xl text-sm font-medium',
                                             isActive
-                                                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold'
+                                                ? 'bg-brand-500/12 border border-brand-500/25 text-brand-700 dark:text-brand-300 font-bold'
                                                 : 'text-slate-700 dark:text-slate-300'
                                         )}
                                     >
@@ -187,7 +193,7 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
                         </nav>
                         <div className="mt-8 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
                             <div className="flex items-center justify-between px-1">
-                                <span className="text-xs font-semibold text-slate-500">Theme</span>
+                                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Theme</span>
                                 <ThemeToggle />
                             </div>
                             <Link
@@ -250,7 +256,7 @@ export function AdminLayout({ children, title, subtitle, action }: AdminLayoutPr
                             href={tab.href}
                             className={cn(
                                 'flex flex-col items-center justify-center py-1 rounded-lg transition-colors min-h-[44px]',
-                                isActive ? 'text-amber-500 font-bold' : 'text-slate-500 dark:text-slate-400'
+                                isActive ? 'text-amber-500 font-bold' : 'text-slate-600 dark:text-slate-300'
                             )}
                         >
                             <Icon className="h-5 w-5" />

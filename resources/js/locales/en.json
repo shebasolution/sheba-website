@@ -1,24 +1,22 @@
 {
   "nav": {
+    "home": "Home",
+    "about": "About Us",
     "services": "Services",
-    "portfolio": "Portfolio & Products",
-    "about": "About",
-    "blog": "Insights",
-    "careers": "Careers",
+    "products": "Products",
+    "portfolio": "Portfolio",
     "contact": "Contact",
-    "getQuote": "Get a Quote",
-    "admin": "Admin Panel"
+    "chatAi": "Chat with Sheba AI"
   },
   "hero": {
     "tagline": "Intelligent software for growing businesses.",
-    "subheading": "We design, engineer, and deploy high-performance software, enterprise ERPs, and Agentic AI solutions tailored for African enterprises and visionary global teams.",
-    "ctaExplore": "Explore Services",
-    "ctaQuote": "Calculate Project Cost"
+    "subheading": "We design and build custom software platforms, ERP and Odoo implementations, and practical AI solutions tailored for businesses and organizations.",
+    "ctaExplore": "Explore Our Services",
+    "ctaStart": "Start a Project"
   },
   "common": {
-    "readMore": "Read More",
-    "viewProject": "View Case Study",
-    "requestDemo": "Request Demo",
+    "readMore": "Learn More",
+    "viewProduct": "View Product",
     "contactUs": "Contact Us",
     "whatsappUs": "Chat on WhatsApp",
     "light": "Light",

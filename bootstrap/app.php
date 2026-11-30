@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfInstalled;
+use App\Http\Middleware\RedirectIfNotInstalled;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,8 +17,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            RedirectIfNotInstalled::class,
             SecurityHeaders::class,
             HandleInertiaRequests::class,
+        ]);
+
+        $middleware->api(prepend: [
+            RedirectIfNotInstalled::class,
+        ]);
+
+        $middleware->alias([
+            'installer.guest' => RedirectIfInstalled::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

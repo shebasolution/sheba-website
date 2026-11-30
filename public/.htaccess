@@ -68,8 +68,13 @@
 </IfModule>
 
 # Security: Block sensitive files and hidden directories
-<FilesMatch "^\.">
-    Order allow,deny
-    Deny from all
+<FilesMatch "(^\.|^artisan$|^composer\.(json|lock)$|\.(env|lock|log|sql|bak)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
 </FilesMatch>
 

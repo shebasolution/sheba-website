@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     asChild?: boolean;
-    variant?: 'default' | 'gold' | 'brand' | 'outline' | 'secondary' | 'ghost' | 'link' | 'danger';
+    variant?: 'default' | 'gold' | 'brand' | 'brandGradient' | 'outline' | 'secondary' | 'ghost' | 'link' | 'danger';
     size?: 'default' | 'sm' | 'lg' | 'icon';
 }
 
@@ -16,6 +16,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             default: 'bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 shadow-sm',
             gold: 'bg-[var(--brand-primary,#107f77)] text-[var(--brand-text,#ffffff)] font-semibold hover:brightness-110 active:brightness-95 shadow-md shadow-[var(--brand-glow,rgba(16,127,119,0.25))] transition-all',
             brand: 'bg-[var(--brand-primary,#107f77)] text-[var(--brand-text,#ffffff)] font-semibold hover:brightness-110 active:brightness-95 shadow-md shadow-[var(--brand-glow,rgba(16,127,119,0.25))] transition-all',
+            brandGradient: 'bg-[linear-gradient(135deg,var(--brand-primary,#107f77)_0%,color-mix(in_srgb,var(--brand-primary,#107f77)_68%,#06b6d4)_100%)] text-[var(--brand-text,#ffffff)] font-semibold shadow-md shadow-[var(--brand-glow,rgba(16,127,119,0.28))] hover:shadow-lg hover:brightness-110 active:brightness-95 transition-all',
             outline: 'border border-slate-300 dark:border-slate-700 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100',
             secondary: 'bg-slate-200 text-slate-900 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
             ghost: 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300',

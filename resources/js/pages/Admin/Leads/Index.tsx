@@ -8,6 +8,15 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
+    DataTable,
+    TableBody,
+    TableCell,
+    TableEmptyState,
+    TableHead,
+    TableHeadCell,
+    TableRow,
+} from '@/components/ui/table';
+import {
     Inbox,
     Download,
     Columns,
@@ -81,6 +90,12 @@ export default function Index({ leads, allLeads, users = [], filters = { status:
 
     const handleStatusUpdate = (leadId: number, newStatus: string) => {
         router.post(`/admin/leads/${leadId}/status`, { status: newStatus }, {
+            preserveScroll: true,
+        });
+    };
+
+    const handleFollowUpUpdate = (leadId: number, followUpStatus: string) => {
+        router.post(`/admin/leads/${leadId}/follow-up`, { follow_up_status: followUpStatus }, {
             preserveScroll: true,
         });
     };
@@ -161,7 +176,7 @@ export default function Index({ leads, allLeads, users = [], filters = { status:
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
                             viewMode === 'table'
                                 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                                : 'text-slate-500 hover:text-slate-700'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                         }`}
                     >
                         <List className="w-3.5 h-3.5" />
@@ -172,7 +187,7 @@ export default function Index({ leads, allLeads, users = [], filters = { status:
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
                             viewMode === 'kanban'
                                 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                                : 'text-slate-500 hover:text-slate-700'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                         }`}
                     >
                         <Columns className="w-3.5 h-3.5" />
@@ -183,132 +198,144 @@ export default function Index({ leads, allLeads, users = [], filters = { status:
 
             {/* VIEW 1: TABLE VIEW */}
             {viewMode === 'table' && (
-                <Card className="overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs">
-                            <thead className="bg-slate-100 dark:bg-slate-800/60 uppercase font-semibold text-slate-500 text-[10px] tracking-wider">
-                                <tr>
-                                    <th className="px-5 py-3">Inquirer / Organization</th>
-                                    <th className="px-5 py-3">Type</th>
-                                    <th className="px-5 py-3">Scope / Budget</th>
-                                    <th className="px-5 py-3">Assigned To</th>
-                                    <th className="px-5 py-3">Status</th>
-                                    <th className="px-5 py-3">Received</th>
-                                    <th className="px-5 py-3 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                                {safeLeads.length > 0 ? (
-                                    safeLeads.map((lead) => (
-                                        <tr key={lead.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                            <td className="px-5 py-3.5">
-                                                <div className="font-bold text-slate-900 dark:text-white">
-                                                    {lead.name}
-                                                </div>
-                                                <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
-                                                    <span>{lead.email}</span>
-                                                    {lead.phone && <span>· {lead.phone}</span>}
-                                                </div>
-                                                {lead.company && (
-                                                    <div className="text-[10px] text-amber-500 font-medium">
-                                                        {lead.company}
-                                                    </div>
-                                                )}
-                                            </td>
+                <DataTable
+                    footer={
+                        (leads?.last_page ?? 0) > 1 ? (
+                            <>
+                                <span className="text-slate-500 dark:text-slate-400">
+                                    Total {leads?.total ?? 0} inquiries recorded
+                                </span>
+                                <div className="flex gap-2">
+                                    {leads?.prev_page_url && (
+                                        <Link href={leads.prev_page_url}>
+                                            <Button variant="outline" size="sm">Previous</Button>
+                                        </Link>
+                                    )}
+                                    {leads?.next_page_url && (
+                                        <Link href={leads.next_page_url}>
+                                            <Button variant="outline" size="sm">Next</Button>
+                                        </Link>
+                                    )}
+                                </div>
+                            </>
+                        ) : undefined
+                    }
+                >
+                    <TableHead>
+                        <tr>
+                            <TableHeadCell>Inquirer / Organization</TableHeadCell>
+                            <TableHeadCell>Type</TableHeadCell>
+                            <TableHeadCell>Scope / Budget</TableHeadCell>
+                            <TableHeadCell>Assigned To</TableHeadCell>
+                            <TableHeadCell>Status</TableHeadCell>
+                            <TableHeadCell>Received</TableHeadCell>
+                            <TableHeadCell className="text-right">Actions</TableHeadCell>
+                        </tr>
+                    </TableHead>
+                    <TableBody>
+                        {safeLeads.length > 0 ? (
+                            safeLeads.map((lead) => (
+                                <TableRow key={lead.id}>
+                                    <TableCell>
+                                        <div className="font-bold text-slate-900 dark:text-white">{lead.name}</div>
+                                        <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-0.5">
+                                            <span>{lead.email}</span>
+                                            {lead.phone && <span>· {lead.phone}</span>}
+                                        </div>
+                                        {lead.company && (
+                                            <div className="text-[10px] text-brand-600 dark:text-brand-400 font-semibold mt-0.5">
+                                                {lead.company}
+                                            </div>
+                                        )}
+                                    </TableCell>
 
-                                            <td className="px-5 py-3.5">
-                                                <span className="capitalize font-medium text-slate-700 dark:text-slate-300">
-                                                    {lead.type.replace('_', ' ')}
-                                                </span>
-                                            </td>
+                                    <TableCell>
+                                        <div className="capitalize font-medium text-slate-700 dark:text-slate-300">
+                                            {lead.type.replace('_', ' ')}
+                                        </div>
+                                        <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                                            Source: {lead.source || lead.type}
+                                        </div>
+                                    </TableCell>
 
-                                            <td className="px-5 py-3.5">
-                                                <div className="text-slate-800 dark:text-slate-200 font-medium">
-                                                    {lead.service_interested || 'General Inquiry'}
-                                                </div>
-                                                {lead.budget_range && (
-                                                    <div className="text-[10px] text-slate-500">
-                                                        Budget: {lead.budget_range}
-                                                    </div>
-                                                )}
-                                            </td>
+                                    <TableCell>
+                                        <div className="text-slate-800 dark:text-slate-200 font-medium">
+                                            {lead.service_interested || 'General Inquiry'}
+                                        </div>
+                                        {lead.budget_range && (
+                                            <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                                                Budget: {lead.budget_range}
+                                            </div>
+                                        )}
+                                    </TableCell>
 
-                                            <td className="px-5 py-3.5">
-                                                <select
-                                                    className="px-2 py-1 text-xs rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200"
-                                                    value={lead.assigned_to?.id || ''}
-                                                    onChange={(e) => handleAssignUser(lead.id, e.target.value)}
-                                                >
-                                                    <option value="">Unassigned</option>
-                                                    {users.map((u) => (
-                                                        <option key={u.id} value={u.id}>
-                                                            {u.name}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </td>
+                                    <TableCell>
+                                        <select
+                                            className="px-2.5 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200"
+                                            value={lead.assigned_to?.id || ''}
+                                            onChange={(e) => handleAssignUser(lead.id, e.target.value)}
+                                        >
+                                            <option value="">Unassigned</option>
+                                            {users.map((u) => (
+                                                <option key={u.id} value={u.id}>
+                                                    {u.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </TableCell>
 
-                                            <td className="px-5 py-3.5">
-                                                <select
-                                                    className="px-2 py-1 text-xs rounded font-medium border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
-                                                    value={lead.status}
-                                                    onChange={(e) => handleStatusUpdate(lead.id, e.target.value)}
-                                                >
-                                                    <option value="new">New</option>
-                                                    <option value="contacted">Contacted</option>
-                                                    <option value="qualified">Qualified</option>
-                                                    <option value="won">Won</option>
-                                                    <option value="lost">Lost</option>
-                                                </select>
-                                            </td>
+                                    <TableCell className="space-y-1.5 min-w-[140px]">
+                                        <select
+                                            className="px-2.5 py-1 text-xs rounded-lg font-medium border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 block w-full"
+                                            value={lead.status}
+                                            onChange={(e) => handleStatusUpdate(lead.id, e.target.value)}
+                                        >
+                                            <option value="new">New</option>
+                                            <option value="contacted">Contacted</option>
+                                            <option value="qualified">Qualified</option>
+                                            <option value="won">Won</option>
+                                            <option value="lost">Lost</option>
+                                        </select>
+                                        <select
+                                            className="px-2 py-0.5 text-[10px] rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 block w-full"
+                                            value={lead.follow_up_status || 'pending'}
+                                            onChange={(e) => handleFollowUpUpdate(lead.id, e.target.value)}
+                                            title="Follow-up Status"
+                                        >
+                                            <option value="pending">Follow-up: Pending</option>
+                                            <option value="scheduled">Follow-up: Scheduled</option>
+                                            <option value="followed_up">Follow-up: Done</option>
+                                            <option value="closed">Follow-up: Closed</option>
+                                        </select>
+                                    </TableCell>
 
-                                            <td className="px-5 py-3.5 text-slate-500 text-[11px]">
-                                                {new Date(lead.created_at).toLocaleDateString()}
-                                            </td>
+                                    <TableCell className="text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
+                                        {new Date(lead.created_at).toLocaleDateString()}
+                                    </TableCell>
 
-                                            <td className="px-5 py-3.5 text-right">
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    className="h-7 text-xs"
-                                                    onClick={() => setActiveLead(lead)}
-                                                >
-                                                    <MessageSquare className="w-3.5 h-3.5 mr-1" />
-                                                    Notes ({lead.notes?.length || 0})
-                                                </Button>
-                                            </td>
-                                        </tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td colSpan={7} className="px-5 py-8 text-center text-slate-500">
-                                            No leads match the selected criteria.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {/* Pagination */}
-                    {(leads?.last_page ?? 0) > 1 && (
-                        <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
-                            <span className="text-slate-500">Total {leads?.total ?? 0} inquiries recorded</span>
-                            <div className="flex gap-2">
-                                {leads?.prev_page_url && (
-                                    <Link href={leads.prev_page_url}>
-                                        <Button variant="outline" size="sm">Previous</Button>
-                                    </Link>
-                                )}
-                                {leads?.next_page_url && (
-                                    <Link href={leads.next_page_url}>
-                                        <Button variant="outline" size="sm">Next</Button>
-                                    </Link>
-                                )}
-                            </div>
-                        </div>
-                    )}
-                </Card>
+                                    <TableCell className="text-right">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7 text-xs"
+                                            onClick={() => setActiveLead(lead)}
+                                        >
+                                            <MessageSquare className="w-3.5 h-3.5 mr-1" />
+                                            Notes ({lead.notes?.length || 0})
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                            <TableEmptyState
+                                colSpan={7}
+                                icon={<Inbox className="w-5 h-5" />}
+                                title="No matching inquiries"
+                                description="No CRM leads matched the current search or status filters."
+                            />
+                        )}
+                    </TableBody>
+                </DataTable>
             )}
 
             {/* VIEW 2: KANBAN PIPELINE VIEW */}
@@ -436,8 +463,13 @@ export default function Index({ leads, allLeads, users = [], filters = { status:
                                 </div>
 
                                 <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
-                                    <div className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[10px]">
-                                        Project Scope & Message
+                                    <div className="flex items-center justify-between">
+                                        <span className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[10px]">
+                                            Project Scope &amp; Message
+                                        </span>
+                                        <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                                            Source: {activeLead.source || activeLead.type} · Consent: {activeLead.consent_given ? 'Yes' : 'Implicit'}
+                                        </span>
                                     </div>
                                     <p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
                                         {activeLead.message || 'No additional project description provided.'}
@@ -448,6 +480,32 @@ export default function Index({ leads, allLeads, users = [], filters = { status:
                                         </div>
                                     )}
                                 </div>
+
+                                {/* Linked Sheba AI Conversation Transcript */}
+                                {activeLead.chat_session && activeLead.chat_session.messages && activeLead.chat_session.messages.length > 0 && (
+                                    <div className="p-4 rounded-xl border border-brand-500/30 bg-brand-500/[0.04] space-y-2.5">
+                                        <div className="font-bold text-brand-600 dark:text-brand-400 uppercase tracking-wider text-[10px]">
+                                            Linked Sheba AI Conversation (Session #{activeLead.chat_session.id})
+                                        </div>
+                                        <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                                            {activeLead.chat_session.messages.map((m) => (
+                                                <div
+                                                    key={m.id}
+                                                    className={`p-2 rounded-lg text-[11px] ${
+                                                        m.sender_type === 'visitor'
+                                                            ? 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'
+                                                            : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+                                                    }`}
+                                                >
+                                                    <span className="font-bold uppercase text-[9px] text-slate-500 mr-1.5">
+                                                        {m.sender_type}:
+                                                    </span>
+                                                    <span>{m.message}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
 
                             {/* CRM Notes Thread */}

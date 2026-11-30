@@ -31,6 +31,8 @@ class ServiceController extends Controller
             'features' => ['nullable', 'array'],
             'tech_stack' => ['nullable', 'array'],
             'is_active' => ['boolean'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string'],
         ]);
 
         $slug = Str::slug($validated['name']);
@@ -59,6 +61,8 @@ class ServiceController extends Controller
             'tech_stack' => ['nullable', 'array'],
             'is_active' => ['boolean'],
             'sort_order' => ['integer'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string'],
         ]);
 
         $service->update($validated);

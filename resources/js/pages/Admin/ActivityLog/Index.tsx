@@ -3,8 +3,16 @@ import { Head, Link } from '@inertiajs/react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { User } from '@/types';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import {
+    DataTable,
+    TableBody,
+    TableCell,
+    TableEmptyState,
+    TableHead,
+    TableHeadCell,
+    TableRow,
+} from '@/components/ui/table';
 import { Activity, Clock, User as UserIcon, Shield } from 'lucide-react';
 
 interface ActivityItem {
@@ -39,83 +47,89 @@ export default function Index({ activities = { data: [], current_page: 1, last_p
         >
             <Head title="Activity Log - Sheba Admin" />
 
-            <Card className="overflow-hidden max-w-5xl">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-100 dark:bg-slate-800/60 uppercase font-semibold text-slate-500 text-[10px] tracking-wider">
-                            <tr>
-                                <th className="px-5 py-3">Actor / Administrator</th>
-                                <th className="px-5 py-3">Action Description</th>
-                                <th className="px-5 py-3">Target Entity</th>
-                                <th className="px-5 py-3">Timestamp</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                            {activityList.length > 0 ? (
-                                activityList.map((a) => (
-                                    <tr key={a.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                        <td className="px-5 py-3.5">
-                                            <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                                <div className="w-6 h-6 rounded-full bg-amber-500/10 text-amber-500 font-bold flex items-center justify-center text-[10px]">
-                                                    {(a.causer?.name || 'S').charAt(0)}
-                                                </div>
-                                                <span>{a.causer?.name || 'System Auto'}</span>
-                                            </div>
+            <DataTable
+                className="max-w-5xl"
+                footer={
+                    activities.last_page > 1 ? (
+                        <>
+                            <span className="text-slate-500 dark:text-slate-400">
+                                Total {activities.total} logged events
+                            </span>
+                            <div className="flex gap-2">
+                                {activities.prev_page_url && (
+                                    <Link href={activities.prev_page_url}>
+                                        <Button variant="outline" size="sm">Previous</Button>
+                                    </Link>
+                                )}
+                                {activities.next_page_url && (
+                                    <Link href={activities.next_page_url}>
+                                        <Button variant="outline" size="sm">Next</Button>
+                                    </Link>
+                                )}
+                            </div>
+                        </>
+                    ) : undefined
+                }
+            >
+                <TableHead>
+                    <tr>
+                        <TableHeadCell>Actor / Administrator</TableHeadCell>
+                        <TableHeadCell>Action Description</TableHeadCell>
+                        <TableHeadCell>Target Entity</TableHeadCell>
+                        <TableHeadCell>Timestamp</TableHeadCell>
+                    </tr>
+                </TableHead>
+                <TableBody>
+                    {activityList.length > 0 ? (
+                        activityList.map((a) => (
+                            <TableRow key={a.id}>
+                                <TableCell>
+                                    <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                                        <div className="w-7 h-7 rounded-full bg-brand-500/12 border border-brand-500/20 text-brand-600 dark:text-brand-400 font-bold flex items-center justify-center text-[11px] shrink-0">
+                                            {(a.causer?.name || 'S').charAt(0).toUpperCase()}
+                                        </div>
+                                        <div>
+                                            <div>{a.causer?.name || 'System Auto'}</div>
                                             {a.causer && (
-                                                <div className="text-[10px] text-slate-500 pl-8">
+                                                <div className="text-[10px] font-normal text-slate-500 dark:text-slate-400">
                                                     {a.causer.email}
                                                 </div>
                                             )}
-                                        </td>
+                                        </div>
+                                    </div>
+                                </TableCell>
 
-                                        <td className="px-5 py-3.5 font-medium text-slate-800 dark:text-slate-200">
-                                            {a.description}
-                                        </td>
+                                <TableCell className="font-medium text-slate-800 dark:text-slate-200">
+                                    {a.description}
+                                </TableCell>
 
-                                        <td className="px-5 py-3.5">
-                                            {a.subject_type ? (
-                                                <Badge variant="outline" className="text-[10px] font-mono">
-                                                    {a.subject_type.split('\\').pop()}
-                                                </Badge>
-                                            ) : (
-                                                <span className="text-slate-400 font-mono text-[10px]">General</span>
-                                            )}
-                                        </td>
+                                <TableCell>
+                                    {a.subject_type ? (
+                                        <Badge variant="brand" className="text-[10px] font-mono">
+                                            {a.subject_type.split('\\').pop()}
+                                        </Badge>
+                                    ) : (
+                                        <Badge variant="outline" className="text-[10px] font-mono">
+                                            General
+                                        </Badge>
+                                    )}
+                                </TableCell>
 
-                                        <td className="px-5 py-3.5 text-slate-500 text-[11px] whitespace-nowrap">
-                                            {new Date(a.created_at).toLocaleString()}
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan={4} className="px-5 py-8 text-center text-slate-500">
-                                        No logged events in the audit trail.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-
-                {activities.last_page > 1 && (
-                    <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
-                        <span className="text-slate-500">Total {activities.total} logged events</span>
-                        <div className="flex gap-2">
-                            {activities.prev_page_url && (
-                                <Link href={activities.prev_page_url}>
-                                    <Button variant="outline" size="sm">Previous</Button>
-                                </Link>
-                            )}
-                            {activities.next_page_url && (
-                                <Link href={activities.next_page_url}>
-                                    <Button variant="outline" size="sm">Next</Button>
-                                </Link>
-                            )}
-                        </div>
-                    </div>
-                )}
-            </Card>
+                                <TableCell className="text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
+                                    {new Date(a.created_at).toLocaleString()}
+                                </TableCell>
+                            </TableRow>
+                        ))
+                    ) : (
+                        <TableEmptyState
+                            colSpan={4}
+                            icon={<Activity className="w-5 h-5" />}
+                            title="No logged events"
+                            description="Administrator changes and status updates will appear chronologically here."
+                        />
+                    )}
+                </TableBody>
+            </DataTable>
         </AdminLayout>
     );
 }

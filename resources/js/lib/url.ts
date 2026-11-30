@@ -6,16 +6,49 @@
 
 export function getBasePath(): string {
     if (typeof window === 'undefined') return '';
-    if (typeof window.__BASE_PATH__ === 'string' && window.__BASE_PATH__.length > 0) {
+    if (typeof window.__BASE_PATH__ === 'string') {
         return window.__BASE_PATH__.replace(/\/+$/, '');
     }
-    const match = window.location.pathname.match(/^(\/[^\/]+\/public)/);
+    const match = window.location.pathname.match(/^(\/[^/]+\/public)(?:\/|$)/);
     return match ? match[1] : '';
 }
 
-export function toUrl(path: string): string {
+export function toUrl(path?: string | null): string {
+    if (!path) return '';
+
+    const trimmed = path.trim();
+    if (!trimmed) return '';
+
+    if (/^(blob:|data:)/i.test(trimmed)) {
+        return trimmed;
+    }
+
+    // Normalize mistakenly persisted localhost dev URLs to current environment base path
+    let normalized = trimmed;
+    if (/^https?:\/\//i.test(normalized)) {
+        try {
+            const parsed = new URL(normalized);
+            const isLocalHost = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+            if (isLocalHost && /^\/(uploads|storage|images)\//i.test(parsed.pathname)) {
+                normalized = parsed.pathname;
+            } else {
+                return normalized;
+            }
+        } catch {
+            return normalized;
+        }
+    }
+
+    if (/^\/\//.test(normalized)) {
+        return normalized;
+    }
+
     const base = getBasePath();
-    const cleanPath = path.startsWith('/') ? path : '/' + path;
+    const cleanPath = normalized.startsWith('/') ? normalized : `/${normalized}`;
+    if (base && (cleanPath === base || cleanPath.startsWith(`${base}/`))) {
+        return cleanPath;
+    }
+
     return base ? `${base}${cleanPath}` : cleanPath;
 }
 

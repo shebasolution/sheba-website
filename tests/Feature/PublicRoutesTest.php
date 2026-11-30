@@ -30,6 +30,29 @@ class PublicRoutesTest extends TestCase
         $detailResponse->assertStatus(200);
     }
 
+    public function test_products_index_and_product_details_are_accessible(): void
+    {
+        $this->get('/products')
+            ->assertStatus(200)
+            ->assertInertia(fn ($page) => $page->component('Public/Products/Index'));
+
+        $slugs = [
+            'sheba-card',
+            'sheba-salon',
+            'sheba-school',
+            'sheba-pharmacy',
+            'sheba-hotel',
+            'sheba-recruitment',
+            'sheba-gym',
+        ];
+
+        foreach ($slugs as $slug) {
+            $this->get("/products/{$slug}")
+                ->assertStatus(200)
+                ->assertInertia(fn ($page) => $page->component('Public/Products/Show'));
+        }
+    }
+
     public function test_about_blog_careers_quote_contact_are_accessible(): void
     {
         $this->get('/about')->assertStatus(200);

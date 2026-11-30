@@ -70,14 +70,14 @@ export function CyberThreatMap() {
                 <div className="absolute bottom-10 right-16 h-2 w-2 rounded-full bg-amber-400 animate-ping" />
                 <div className="absolute top-14 right-24 h-2 w-2 rounded-full bg-red-400" />
 
-                <span className="absolute bottom-2 left-3 text-[10px] text-slate-500 font-mono">
+                <span className="absolute bottom-2 left-3 text-[10px] text-slate-400 font-mono">
                     LATENCY: 14ms | CIPHER: TLS 1.3 / ChaCha20-Poly1305
                 </span>
             </div>
 
             {/* Live Event Stream */}
             <div className="space-y-1.5 pt-2">
-                <span className="text-[10px] text-slate-500 uppercase tracking-widest">
+                <span className="text-[10px] text-slate-400 uppercase tracking-widest">
                     Real-Time Interception Log:
                 </span>
                 {events.map((ev) => (
@@ -87,21 +87,21 @@ export function CyberThreatMap() {
                     >
                         <div className="flex items-center gap-2">
                             <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                            <span className="text-slate-400">{ev.source}</span>
-                            <span className="text-slate-600">→</span>
-                            <span className="text-slate-200">{ev.type}</span>
+                            <span className="text-slate-300">{ev.source}</span>
+                            <span className="text-slate-400">→</span>
+                            <span className="text-slate-200 font-medium">{ev.type}</span>
                         </div>
                         <div className="flex items-center gap-2">
                             <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
                                 {ev.status}
                             </span>
-                            <span className="text-[10px] text-slate-500">{ev.time}</span>
+                            <span className="text-[10px] text-slate-400">{ev.time}</span>
                         </div>
                     </div>
                 ))}
             </div>
 
-            <p className="text-[10px] text-slate-500 text-center mt-3 italic">
+            <p className="text-[10px] text-slate-400 text-center mt-3 italic">
                 *Simulated perimeter threat telemetry demonstrating continuous edge mitigation.
             </p>
         </div>

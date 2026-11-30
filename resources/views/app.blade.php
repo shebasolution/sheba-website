@@ -7,7 +7,10 @@
 
     <!-- Dynamic Favicon -->
     @php
-        $dbFavicon = \Illuminate\Support\Facades\Schema::hasTable('settings') ? \App\Models\Setting::get('site_favicon', null) : null;
+        $isAppInstalled = \App\Services\Installer\InstallerState::isInstalled();
+        $dbFavicon = $isAppInstalled && \Illuminate\Support\Facades\Schema::hasTable('settings')
+            ? \App\Models\Setting::get('site_favicon', null)
+            : null;
         $faviconUrl = $dbFavicon ? (str_starts_with($dbFavicon, 'http') ? $dbFavicon : asset(ltrim($dbFavicon, '/'))) : asset('favicon.ico');
     @endphp
     <link rel="icon" href="{{ $faviconUrl }}" id="app-favicon">
@@ -59,9 +62,10 @@
 
     <!-- Dynamic Branding & Anti-FOUC inline theme script -->
     @php
-        $dbBrandColor = \Illuminate\Support\Facades\Schema::hasTable('settings') ? \App\Models\Setting::get('primary_brand_color', '#107f77') : '#107f77';
-        $dbBrandTextColor = \Illuminate\Support\Facades\Schema::hasTable('settings') ? \App\Models\Setting::get('primary_button_text_color', '#ffffff') : '#ffffff';
-        $dbDefaultTheme = \Illuminate\Support\Facades\Schema::hasTable('settings') ? \App\Models\Setting::get('default_theme', 'system') : 'system';
+        $hasSettingsTable = $isAppInstalled && \Illuminate\Support\Facades\Schema::hasTable('settings');
+        $dbBrandColor = $hasSettingsTable ? \App\Models\Setting::get('primary_brand_color', '#107f77') : '#107f77';
+        $dbBrandTextColor = $hasSettingsTable ? \App\Models\Setting::get('primary_button_text_color', '#ffffff') : '#ffffff';
+        $dbDefaultTheme = $hasSettingsTable ? \App\Models\Setting::get('default_theme', 'system') : 'system';
     @endphp
     <style id="sheba-brand-vars">
         :root {
@@ -69,6 +73,14 @@
             --brand-glow: {{ $dbBrandColor }}40;
             --brand-text: {{ $dbBrandTextColor }};
             --brand-foreground: {{ $dbBrandTextColor }};
+            --header-bg: color-mix(in srgb, {{ $dbBrandColor }} 6%, rgba(255, 255, 255, 0.94));
+            --header-bg-scrolled: color-mix(in srgb, {{ $dbBrandColor }} 10%, rgba(255, 255, 255, 0.98));
+            --header-border: color-mix(in srgb, {{ $dbBrandColor }} 18%, rgba(226, 232, 240, 0.7));
+        }
+        .dark {
+            --header-bg: color-mix(in srgb, {{ $dbBrandColor }} 10%, rgba(7, 10, 16, 0.92));
+            --header-bg-scrolled: color-mix(in srgb, {{ $dbBrandColor }} 15%, rgba(7, 10, 16, 0.98));
+            --header-border: color-mix(in srgb, {{ $dbBrandColor }} 22%, rgba(30, 41, 59, 0.7));
         }
     </style>
     <script>
@@ -111,6 +123,9 @@
                     root.style.setProperty('--brand-700', 'color-mix(in srgb, ' + activeBrand + ' 70%, black)');
                     root.style.setProperty('--brand-800', 'color-mix(in srgb, ' + activeBrand + ' 50%, black)');
                     root.style.setProperty('--brand-900', 'color-mix(in srgb, ' + activeBrand + ' 30%, black)');
+                    root.style.removeProperty('--header-bg');
+                    root.style.removeProperty('--header-bg-scrolled');
+                    root.style.removeProperty('--header-border');
                 }
             } catch (e) {}
         })();

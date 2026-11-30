@@ -6,6 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
+    DataTable,
+    TableBody,
+    TableCell,
+    TableEmptyState,
+    TableHead,
+    TableHeadCell,
+    TableRow,
+} from '@/components/ui/table';
+import {
     Inbox,
     Calculator,
     Layers,
@@ -81,63 +90,63 @@ export default function Dashboard({ metrics, recentLeads = [], leadsChart = [] }
 
             {/* Top Metric Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                <Card className="p-5 space-y-2 hover:border-amber-500/40 transition">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
+                <Card className="p-5 space-y-2 sheba-card-interactive">
+                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
                         <span>Total Pipeline Leads</span>
-                        <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-xl bg-brand-500/12 border border-brand-500/20 text-brand-600 dark:text-brand-400 flex items-center justify-center">
                             <Inbox className="w-4 h-4" />
                         </div>
                     </div>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white">
                         {safeMetrics.totalLeads}
                     </div>
-                    <div className="flex items-center gap-1 text-[11px] text-emerald-500 font-medium">
+                    <div className="flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
                         <TrendingUp className="w-3.5 h-3.5" />
                         <span>+{safeMetrics.newLeads} new awaiting review</span>
                     </div>
                 </Card>
 
-                <Card className="p-5 space-y-2 hover:border-amber-500/40 transition">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                        <span>Instant Quotes Generated</span>
-                        <div className="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-500 flex items-center justify-center">
+                <Card className="p-5 space-y-2 sheba-card-interactive">
+                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        <span>Project Estimations</span>
+                        <div className="w-9 h-9 rounded-xl bg-cyan-500/12 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
                             <Calculator className="w-4 h-4" />
                         </div>
                     </div>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white">
                         {safeMetrics.totalQuotes}
                     </div>
-                    <div className="text-[11px] text-slate-500">
-                        Calculated via Quote Wizard
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                        Recorded scope inquiries
                     </div>
                 </Card>
 
-                <Card className="p-5 space-y-2 hover:border-amber-500/40 transition">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
+                <Card className="p-5 space-y-2 sheba-card-interactive">
+                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
                         <span>Active Services</span>
-                        <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-xl bg-brand-500/12 border border-brand-500/20 text-brand-600 dark:text-brand-400 flex items-center justify-center">
                             <Layers className="w-4 h-4" />
                         </div>
                     </div>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white">
                         {safeMetrics.totalServices}
                     </div>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                         Public Enterprise Capabilities
                     </div>
                 </Card>
 
-                <Card className="p-5 space-y-2 hover:border-amber-500/40 transition">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                        <span>Case Studies & Articles</span>
-                        <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                <Card className="p-5 space-y-2 sheba-card-interactive">
+                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        <span>Case Studies &amp; Articles</span>
+                        <div className="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                             <FolderKanban className="w-4 h-4" />
                         </div>
                     </div>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white">
                         {safeMetrics.totalProjects + safeMetrics.totalPosts}
                     </div>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                         {safeMetrics.totalProjects} Projects · {safeMetrics.totalPosts} Posts
                     </div>
                 </Card>
@@ -153,7 +162,7 @@ export default function Dashboard({ metrics, recentLeads = [], leadsChart = [] }
                                 <h3 className="font-bold text-base text-slate-900 dark:text-white">
                                     Inquiry & Quote Velocity
                                 </h3>
-                                <p className="text-xs text-slate-500">
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
                                     Monthly transactional demand across web forms and AI assistant
                                 </p>
                             </div>
@@ -223,19 +232,19 @@ export default function Dashboard({ metrics, recentLeads = [], leadsChart = [] }
                         </h3>
                         <div className="space-y-3 text-xs">
                             <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800">
-                                <span className="text-slate-500">Framework</span>
+                                <span className="text-slate-600 dark:text-slate-300 font-medium">Framework</span>
                                 <span className="font-mono font-bold text-amber-500">Laravel 12.70</span>
                             </div>
                             <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800">
-                                <span className="text-slate-500">Frontend Engine</span>
+                                <span className="text-slate-600 dark:text-slate-300 font-medium">Frontend Engine</span>
                                 <span className="font-mono font-bold text-cyan-400">Inertia v2 + React 19</span>
                             </div>
                             <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800">
-                                <span className="text-slate-500">CSS Styling</span>
+                                <span className="text-slate-600 dark:text-slate-300 font-medium">CSS Styling</span>
                                 <span className="font-mono font-bold text-purple-400">Tailwind v4 Engine</span>
                             </div>
                             <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800">
-                                <span className="text-slate-500">Deployment Type</span>
+                                <span className="text-slate-600 dark:text-slate-300 font-medium">Deployment Type</span>
                                 <span className="font-bold text-emerald-400">Zero Node Process (Static Build)</span>
                             </div>
                         </div>
@@ -252,14 +261,14 @@ export default function Dashboard({ metrics, recentLeads = [], leadsChart = [] }
             </div>
 
             {/* Recent Leads Feed */}
-            <Card className="overflow-hidden">
-                <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div className="space-y-4">
+                <div className="flex items-center justify-between gap-4">
                     <div>
-                        <h3 className="font-bold text-base text-slate-900 dark:text-white">
+                        <h3 className="font-display font-bold text-base text-slate-900 dark:text-white">
                             Recent CRM Inquiries
                         </h3>
-                        <p className="text-xs text-slate-500">
-                            Incoming leads from contact forms, quote estimator, and AI assistant
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                            Incoming leads from contact forms and Sheba AI conversations
                         </p>
                     </div>
                     <Link href="/admin/leads">
@@ -270,69 +279,66 @@ export default function Dashboard({ metrics, recentLeads = [], leadsChart = [] }
                     </Link>
                 </div>
 
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-100 dark:bg-slate-800/60 uppercase font-semibold text-slate-500 text-[10px] tracking-wider">
-                            <tr>
-                                <th className="px-5 py-3">Inquirer / Company</th>
-                                <th className="px-5 py-3">Type</th>
-                                <th className="px-5 py-3">Service Interest</th>
-                                <th className="px-5 py-3">Status</th>
-                                <th className="px-5 py-3">Received</th>
-                                <th className="px-5 py-3 text-right">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                            {recentLeads.length > 0 ? (
-                                recentLeads.map((lead: Lead) => (
-                                    <tr key={lead.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                        <td className="px-5 py-3.5">
-                                            <div className="font-bold text-slate-900 dark:text-white">
-                                                {lead.name}
-                                            </div>
-                                            <div className="text-slate-500 text-[11px]">
-                                                {lead.email} {lead.company ? `· ${lead.company}` : ''}
-                                            </div>
-                                        </td>
-                                        <td className="px-5 py-3.5">
-                                            <span className="capitalize font-medium text-slate-700 dark:text-slate-300">
-                                                {lead.type.replace('_', ' ')}
-                                            </span>
-                                        </td>
-                                        <td className="px-5 py-3.5 text-slate-600 dark:text-slate-300">
-                                            {lead.service_interested || 'General Inquiry'}
-                                        </td>
-                                        <td className="px-5 py-3.5">
-                                            <Badge
-                                                variant={statusBadges[lead.status]?.variant || 'default'}
-                                                className="capitalize text-[10px]"
-                                            >
-                                                {lead.status}
-                                            </Badge>
-                                        </td>
-                                        <td className="px-5 py-3.5 text-slate-500">
-                                            {new Date(lead.created_at).toLocaleDateString()}
-                                        </td>
-                                        <td className="px-5 py-3.5 text-right">
-                                            <Link href={`/admin/leads?id=${lead.id}`}>
-                                                <Button variant="outline" size="sm" className="h-7 text-xs">
-                                                    Manage
-                                                </Button>
-                                            </Link>
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan={6} className="px-5 py-8 text-center text-slate-500">
-                                        No inquiries recorded yet.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            </Card>
+                <DataTable>
+                    <TableHead>
+                        <tr>
+                            <TableHeadCell>Inquirer / Company</TableHeadCell>
+                            <TableHeadCell>Type</TableHeadCell>
+                            <TableHeadCell>Service Interest</TableHeadCell>
+                            <TableHeadCell>Status</TableHeadCell>
+                            <TableHeadCell>Received</TableHeadCell>
+                            <TableHeadCell className="text-right">Action</TableHeadCell>
+                        </tr>
+                    </TableHead>
+                    <TableBody>
+                        {recentLeads.length > 0 ? (
+                            recentLeads.map((lead: Lead) => (
+                                <TableRow key={lead.id}>
+                                    <TableCell>
+                                        <div className="font-bold text-slate-900 dark:text-white">{lead.name}</div>
+                                        <div className="text-slate-500 dark:text-slate-400 text-[11px]">
+                                            {lead.email} {lead.company ? `· ${lead.company}` : ''}
+                                        </div>
+                                    </TableCell>
+                                    <TableCell>
+                                        <span className="capitalize font-medium text-slate-700 dark:text-slate-300">
+                                            {lead.type.replace('_', ' ')}
+                                        </span>
+                                    </TableCell>
+                                    <TableCell className="text-slate-600 dark:text-slate-300">
+                                        {lead.service_interested || 'General Inquiry'}
+                                    </TableCell>
+                                    <TableCell>
+                                        <Badge
+                                            variant={statusBadges[lead.status]?.variant || 'brand'}
+                                            className="capitalize text-[10px]"
+                                        >
+                                            {lead.status}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell className="text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                                        {new Date(lead.created_at).toLocaleDateString()}
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <Link href={`/admin/leads?id=${lead.id}`}>
+                                            <Button variant="outline" size="sm" className="h-7 text-xs">
+                                                Manage
+                                            </Button>
+                                        </Link>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                            <TableEmptyState
+                                colSpan={6}
+                                icon={<Inbox className="w-5 h-5" />}
+                                title="No inquiries recorded yet"
+                                description="Incoming leads from public contact forms and AI chat will show up here."
+                            />
+                        )}
+                    </TableBody>
+                </DataTable>
+            </div>
         </AdminLayout>
     );
 }

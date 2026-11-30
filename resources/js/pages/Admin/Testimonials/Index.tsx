@@ -82,7 +82,7 @@ export default function Index({ testimonials = [] }: TestimonialsProps) {
                                 <div className="font-bold text-xs text-slate-900 dark:text-white">
                                     {t.client_name}
                                 </div>
-                                <div className="text-[11px] text-slate-500">
+                                <div className="text-[11px] text-slate-500 dark:text-slate-400">
                                     {t.client_title}, {t.company_name}
                                 </div>
                             </div>

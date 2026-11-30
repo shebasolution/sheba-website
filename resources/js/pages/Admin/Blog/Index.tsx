@@ -128,7 +128,7 @@ export default function Index({ posts = { data: [], current_page: 1, last_page: 
                                     <Badge variant={p.is_published ? 'outline' : 'secondary'} className="text-[10px]">
                                         {p.is_published ? 'Published' : 'Draft'}
                                     </Badge>
-                                    <span className="text-slate-500 flex items-center gap-1">
+                                    <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
                                         <Clock className="w-3.5 h-3.5" />
                                         {p.reading_time_minutes} min read
                                     </span>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Post;
+use App\Models\Product;
 use App\Models\Project;
 use App\Models\Service;
 use Illuminate\Http\Response;
@@ -19,19 +20,18 @@ class SitemapController extends Controller
 
         $staticPages = [
             '',
-            '/services',
-            '/portfolio',
             '/about',
-            '/blog',
-            '/careers',
+            '/services',
+            '/products',
+            '/portfolio',
             '/contact',
-            '/quote',
             '/privacy',
             '/terms',
             '/cookies',
         ];
 
         $services = Service::active()->get(['slug', 'updated_at']);
+        $products = Product::published()->get(['slug', 'updated_at']);
         $projects = Project::all(['slug', 'updated_at']);
         $posts = Post::published()->get(['slug', 'updated_at']);
 
@@ -51,6 +51,15 @@ class SitemapController extends Controller
             $xml .= '<url>';
             $xml .= '<loc>'.$baseUrl.'/services/'.$srv->slug.'</loc>';
             $xml .= '<lastmod>'.$srv->updated_at->toAtomString().'</lastmod>';
+            $xml .= '<changefreq>monthly</changefreq>';
+            $xml .= '<priority>0.9</priority>';
+            $xml .= '</url>';
+        }
+
+        foreach ($products as $prod) {
+            $xml .= '<url>';
+            $xml .= '<loc>'.$baseUrl.'/products/'.$prod->slug.'</loc>';
+            $xml .= '<lastmod>'.$prod->updated_at->toAtomString().'</lastmod>';
             $xml .= '<changefreq>monthly</changefreq>';
             $xml .= '<priority>0.9</priority>';
             $xml .= '</url>';

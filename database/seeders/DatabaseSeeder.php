@@ -637,12 +637,12 @@ class DatabaseSeeder extends Seeder
             ['page_key' => 'home', 'section_key' => 'hero'],
             [
                 'content' => [
-                    'badge' => 'Intelligent Systems & Agentic AI',
+                    'badge' => 'Software Engineering & Digital Transformation',
                     'title' => 'Intelligent software for growing businesses.',
-                    'subtitle' => 'We engineer bespoke software platforms, enterprise ERPs, and autonomous Agentic AI workflows tailored for high-growth enterprises in East Africa and globally.',
-                    'cta_primary' => 'Calculate Project Cost',
-                    'cta_secondary' => 'Explore Solutions',
-                    'trust_text' => 'Trusted by 45+ growing enterprises, healthcare networks, and academic academies',
+                    'subtitle' => 'We design and build custom software platforms, ERP and Odoo implementations, and practical AI solutions tailored for businesses and organizations.',
+                    'cta_primary' => 'Explore Our Services',
+                    'cta_secondary' => 'Start a Project',
+                    'trust_text' => 'Trusted by organizations across Healthcare, Education, Hospitality, Retail & Enterprise',
                 ],
             ]
         );
@@ -668,10 +668,10 @@ class DatabaseSeeder extends Seeder
             'whatsapp_number' => '+251911000000',
             'office_address' => 'Bole Sub-City, Addis Ababa, Ethiopia',
             'domain' => 'shebasolution.com',
-            'meta_title_default' => 'Sheba Solutions | Intelligent Software, ERP & Agentic AI',
-            'meta_description_default' => 'Sheba Solutions builds enterprise software, custom ERPs, Agentic AI systems, and cyber security architectures for organizations in Africa and worldwide.',
+            'meta_title_default' => 'Sheba Solutions | Software Development, ERP & Digital Transformation',
+            'meta_description_default' => 'Sheba Solutions builds custom software, web and mobile applications, ERP and Odoo implementations, and practical AI solutions for businesses.',
             'ai_assistant_enabled' => '1',
-            'ai_system_prompt' => 'You are the intelligent Sheba Solutions AI Assistant. Help visitors understand our services (ERP, Custom Software, AI Engineering, Agentic AI, Cyber Security, Data Analytics), calculate project scope, capture leads, or offer human handoff to WhatsApp.',
+            'ai_system_prompt' => 'You are Sheba AI, the helpful virtual business consultant for Sheba Solutions (shebasolution.com). Answer questions accurately from verified company sources about our services, products, process, and contact details, and offer consultation follow-up when appropriate.',
             'primary_brand_color' => '#107f77',
             'primary_button_text_color' => '#ffffff',
             'default_theme' => 'system',
@@ -680,5 +680,11 @@ class DatabaseSeeder extends Seeder
         foreach ($settings as $key => $val) {
             Setting::set($key, $val, 'general');
         }
+
+        // 13. Run Pages/Menus and Corporate Product/AI Knowledge Enhancement Seeders
+        $this->call([
+            PageAndMenuSeeder::class,
+            CorporateEnhancementSeeder::class,
+        ]);
     }
 }

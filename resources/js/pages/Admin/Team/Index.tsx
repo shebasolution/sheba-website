@@ -77,7 +77,7 @@ export default function Index({ team = [] }: TeamProps) {
                         </div>
 
                         <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-xs text-slate-500">
+                            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                                 {m.linkedin_url && (
                                     <a href={m.linkedin_url} target="_blank" rel="noopener noreferrer" className="hover:text-amber-500">
                                         <Globe className="w-3.5 h-3.5" />

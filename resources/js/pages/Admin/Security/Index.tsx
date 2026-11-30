@@ -114,7 +114,7 @@ export default function Index({
                                 <h3 className="font-bold text-lg text-slate-900 dark:text-white">
                                     Two-Factor Authentication (TOTP)
                                 </h3>
-                                <p className="text-xs text-slate-500">
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
                                     Adds a cryptographic time-based one-time password layer to your account.
                                 </p>
                             </div>
@@ -146,7 +146,7 @@ export default function Index({
                                         <h4 className="font-bold text-sm text-slate-900 dark:text-white">
                                             Step 1: Scan QR Code with Authenticator
                                         </h4>
-                                        <p className="text-xs text-slate-500">
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
                                             Open Google Authenticator, 1Password, or Microsoft Authenticator and scan this SVG code:
                                         </p>
                                     </div>
@@ -178,7 +178,7 @@ export default function Index({
                                                     </Button>
                                                 </div>
                                             </div>
-                                            <p className="text-[11px] text-slate-500">
+                                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
                                                 If you cannot scan the QR code, type the secret key manually into your app.
                                             </p>
                                         </div>

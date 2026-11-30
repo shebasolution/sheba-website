@@ -1,21 +1,28 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { PageProps } from '@/types';
 import { cn } from '@/lib/utils';
+import { toUrl } from '@/lib/url';
 
 export function Logo({ className, isCompact = false }: { className?: string; isCompact?: boolean }) {
     const page = usePage<PageProps>();
     const company = page.props?.company;
     const logoUrl = company?.logo;
     const siteName = company?.name || 'Sheba Solutions';
+    const [imageError, setImageError] = useState(false);
 
-    // If logo is available, remove the site name text and default icon and replace with the logo
-    if (logoUrl) {
+    useEffect(() => {
+        setImageError(false);
+    }, [logoUrl]);
+
+    // If logo is available and hasn't failed to load, render uploaded logo
+    if (logoUrl && !imageError) {
         return (
             <Link href="/" className={cn('inline-flex items-center group select-none', className)}>
                 <img
-                    src={logoUrl}
+                    src={toUrl(logoUrl)}
                     alt={siteName}
+                    onError={() => setImageError(true)}
                     className={cn(
                         'w-auto object-contain filter dark:brightness-110 group-hover:opacity-90 transition-opacity',
                         isCompact ? 'h-7 max-w-[130px]' : 'h-8 sm:h-9 max-w-[180px] sm:max-w-[220px]'

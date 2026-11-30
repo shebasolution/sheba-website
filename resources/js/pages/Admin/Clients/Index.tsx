@@ -2,6 +2,8 @@ import React, { useRef, useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { ClientLogo } from '@/types';
+import { toUrl } from '@/lib/url';
+import { SafeLogo } from '@/components/shared/SafeLogo';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -64,7 +66,7 @@ export default function Index({ clients = [] }: ClientsProps) {
 
     const openEditModal = (client: ClientLogo) => {
         setEditingClient(client);
-        setPreviewUrl(client.logo_url || null);
+        setPreviewUrl(client.logo_url ? toUrl(client.logo_url) : null);
         setData({
             name: client.name,
             industry: client.industry,
@@ -149,7 +151,7 @@ export default function Index({ clients = [] }: ClientsProps) {
                     <h3 className="text-base font-bold text-slate-900 dark:text-white">
                         No Client Partners Yet
                     </h3>
-                    <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-6">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1 mb-6">
                         Upload transparent logos and details for your clients to showcase them in the homepage trust strip.
                     </p>
                     <Button onClick={openAddModal} size="sm">
@@ -158,90 +160,79 @@ export default function Index({ clients = [] }: ClientsProps) {
                     </Button>
                 </Card>
             ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                     {clientList.map((c) => (
                         <Card
                             key={c.id}
-                            className="p-4 flex items-center justify-between hover:border-brand-500/40 transition group"
+                            className="p-5 flex flex-col justify-between gap-4 hover:border-brand-500/45 hover:shadow-md transition-all group"
                         >
-                            <div className="flex items-center gap-3.5 min-w-0">
-                                {/* Logo Avatar or Initial */}
-                                {c.logo_url ? (
-                                    <div
-                                        className="w-12 h-12 rounded-xl border border-slate-200 dark:border-slate-800 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-xs relative"
-                                        style={{
-                                            backgroundImage:
-                                                'radial-gradient(rgba(148, 163, 184, 0.2) 1px, transparent 1px)',
-                                            backgroundSize: '8px 8px',
-                                        }}
-                                        title="Transparent Logo"
-                                    >
-                                        <img
-                                            src={c.logo_url}
-                                            alt={c.name}
-                                            className="max-h-full max-w-full object-contain filter dark:brightness-110"
-                                        />
-                                    </div>
-                                ) : (
-                                    <div className="w-12 h-12 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400 font-bold flex items-center justify-center shrink-0 text-base">
-                                        {c.name.charAt(0).toUpperCase()}
-                                    </div>
-                                )}
+                            {/* Top Centered Logo Area */}
+                            <div className="space-y-3">
+                                <div className="flex items-start justify-between gap-2">
+                                    {c.is_featured ? (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                                            <Check className="w-2.5 h-2.5" /> Homepage Marquee
+                                        </span>
+                                    ) : (
+                                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                                            Hidden
+                                        </span>
+                                    )}
 
-                                <div className="min-w-0 flex-1">
-                                    <div className="flex items-center gap-1.5">
-                                        <h4 className="font-bold text-xs text-slate-900 dark:text-white truncate">
-                                            {c.name}
-                                        </h4>
+                                    <div className="flex items-center gap-1 shrink-0">
                                         {c.website_url && (
                                             <a
                                                 href={c.website_url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="text-slate-400 hover:text-brand-500 transition-colors"
+                                                className="h-7 w-7 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-400 hover:text-brand-600 hover:border-brand-500/40 transition-colors"
                                                 title={`Visit: ${c.website_url}`}
                                             >
-                                                <ExternalLink className="w-3 h-3" />
+                                                <ExternalLink className="w-3.5 h-3.5" />
                                             </a>
                                         )}
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7 w-7 p-0 text-slate-600 hover:text-brand-600 dark:text-slate-300 hover:border-brand-500/40"
+                                            onClick={() => openEditModal(c)}
+                                            title="Edit Details & Logo"
+                                        >
+                                            <Pencil className="w-3 h-3" />
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7 w-7 p-0 text-red-500 hover:text-red-600 hover:border-red-500/40"
+                                            onClick={() => handleDelete(c.id, c.name)}
+                                            title="Delete Client"
+                                        >
+                                            <Trash2 className="w-3 h-3" />
+                                        </Button>
                                     </div>
-                                    <p className="text-[11px] text-slate-500 truncate">
-                                        {c.industry}
-                                    </p>
-                                    <div className="flex items-center gap-2 mt-0.5">
-                                        {c.is_featured ? (
-                                            <span className="text-[9px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
-                                                <Check className="w-2.5 h-2.5" /> Homepage Strip
-                                            </span>
-                                        ) : (
-                                            <span className="text-[9px] text-slate-400">
-                                                Hidden from Strip
-                                            </span>
-                                        )}
-                                    </div>
+                                </div>
+
+                                <div
+                                    className="h-24 w-full rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/60 p-3 flex items-center justify-center overflow-hidden"
+                                    title={c.logo_url ? `${c.name} logo` : `${c.name} fallback`}
+                                >
+                                    <SafeLogo
+                                        src={c.logo_url}
+                                        alt={c.name}
+                                        className="max-h-14 max-w-[160px] w-auto h-auto filter dark:brightness-110"
+                                        fallbackClassName="h-12 w-12 text-lg"
+                                    />
                                 </div>
                             </div>
 
-                            {/* Action Buttons */}
-                            <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="h-8 w-8 p-0 text-slate-600 hover:text-brand-600 dark:text-slate-300 hover:border-brand-500/40"
-                                    onClick={() => openEditModal(c)}
-                                    title="Edit Details & Logo"
-                                >
-                                    <Pencil className="w-3.5 h-3.5" />
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="h-8 w-8 p-0 text-red-500 hover:text-red-600 hover:border-red-500/40"
-                                    onClick={() => handleDelete(c.id, c.name)}
-                                    title="Delete Client"
-                                >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                </Button>
+                            {/* Bottom Organization Name & Industry */}
+                            <div className="text-center pt-1 border-t border-slate-100 dark:border-slate-800/80">
+                                <h4 className="font-display font-bold text-sm text-slate-900 dark:text-white truncate">
+                                    {c.name}
+                                </h4>
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                                    {c.industry}
+                                </p>
                             </div>
                         </Card>
                     ))}
@@ -258,7 +249,7 @@ export default function Index({ clients = [] }: ClientsProps) {
                                 <h3 className="font-bold text-base text-slate-900 dark:text-white">
                                     {editingClient ? 'Edit Client Partner' : 'Add Client Partner'}
                                 </h3>
-                                <p className="text-xs text-slate-500">
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
                                     {editingClient
                                         ? `Editing details for "${editingClient.name}"`
                                         : 'Add a new enterprise partner and upload their logo.'}
@@ -291,8 +282,9 @@ export default function Index({ clients = [] }: ClientsProps) {
                                     >
                                         {previewUrl ? (
                                             <img
-                                                src={previewUrl}
+                                                src={toUrl(previewUrl)}
                                                 alt="Logo preview"
+                                                onError={() => setPreviewUrl(null)}
                                                 className="max-h-full max-w-full object-contain filter dark:brightness-110"
                                             />
                                         ) : (
@@ -332,7 +324,7 @@ export default function Index({ clients = [] }: ClientsProps) {
                                                 </Button>
                                             )}
                                         </div>
-                                        <p className="text-[11px] text-slate-500 leading-tight">
+                                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
                                             Upload a transparent PNG, SVG, or WebP (max 5MB). Transparent logos look best in both light & dark themes.
                                         </p>
                                         {errors.logo && (

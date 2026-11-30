@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useTheme, type Theme } from '@/hooks/useTheme';
+import { toUrl } from '@/lib/url';
 import {
     Save,
     Settings,
@@ -31,10 +32,16 @@ interface SettingsProps {
 
 interface SettingsFormData {
     company_name: string;
+    company_tagline: string;
     contact_email: string;
     contact_phone: string;
     contact_whatsapp: string;
     office_address: string;
+    social_linkedin: string;
+    social_twitter: string;
+    social_facebook: string;
+    social_telegram: string;
+    social_github: string;
     seo_meta_title: string;
     seo_meta_description: string;
     ai_system_prompt: string;
@@ -45,6 +52,7 @@ interface SettingsFormData {
     site_favicon: File | null;
     remove_logo: boolean;
     remove_favicon: boolean;
+    hero_typewriter_effect: boolean;
 }
 
 const BRAND_PRESETS = [
@@ -61,28 +69,38 @@ export default function Index({ settings = {} }: SettingsProps) {
     const s = settings ?? {};
     const { setBrandColor, brandTextColor, setBrandTextColor, theme, setTheme } = useTheme();
 
-    const [logoPreview, setLogoPreview] = useState<string | null>(s.site_logo || null);
-    const [faviconPreview, setFaviconPreview] = useState<string | null>(s.site_favicon || null);
+    const [logoPreview, setLogoPreview] = useState<string | null>(s.site_logo ? toUrl(s.site_logo) : null);
+    const [faviconPreview, setFaviconPreview] = useState<string | null>(s.site_favicon ? toUrl(s.site_favicon) : null);
 
     const logoInputRef = useRef<HTMLInputElement | null>(null);
     const faviconInputRef = useRef<HTMLInputElement | null>(null);
 
     const { data, setData, post, processing, errors } = useForm<SettingsFormData>({
         company_name: s.company_name || 'Sheba Solutions',
+        company_tagline: s.company_tagline || 'Intelligent software for growing businesses.',
         contact_email: s.contact_email || 'contact@shebasolution.com',
         contact_phone: s.contact_phone || '+251 911 000 000',
         contact_whatsapp: s.contact_whatsapp || '+251 911 000 000',
         office_address: s.office_address || 'Bole Sub-City, Addis Ababa, Ethiopia',
-        seo_meta_title: s.seo_meta_title || 'Sheba Solutions | Intelligent Software & Agentic AI',
+        social_linkedin: s.social_linkedin || '',
+        social_twitter: s.social_twitter || '',
+        social_facebook: s.social_facebook || '',
+        social_telegram: s.social_telegram || '',
+        social_github: s.social_github || '',
+        seo_meta_title: s.seo_meta_title || 'Sheba Solutions | Software Development, ERP & Digital Transformation',
         seo_meta_description:
             s.seo_meta_description ||
-            'We build enterprise ERP platforms, bespoke software, and autonomous Agentic AI systems.',
+            'Sheba Solutions builds custom software platforms, ERP and Odoo implementations, and practical AI solutions.',
         ai_system_prompt:
             s.ai_system_prompt ||
-            'You are Sheba AI, the lead architectural consultant for Sheba Solutions. You guide clients toward high-impact enterprise software and collect lead information.',
+            'You are Sheba AI, the virtual business representative for Sheba Solutions.',
         primary_brand_color: s.primary_brand_color || '#107f77',
         primary_button_text_color: s.primary_button_text_color || '#ffffff',
         default_theme: (s.default_theme as Theme) || 'system',
+        hero_typewriter_effect:
+            s.hero_typewriter_effect === undefined
+                ? true
+                : String(s.hero_typewriter_effect) === '1' || String(s.hero_typewriter_effect) === 'true',
         site_logo: null,
         site_favicon: null,
         remove_logo: false,
@@ -198,7 +216,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                                             <div className="font-bold text-xs truncate text-slate-900 dark:text-white">
                                                 {preset.name}
                                             </div>
-                                            <div className="text-[10px] text-slate-500 font-mono">
+                                            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                                                 {preset.hex}
                                             </div>
                                         </div>
@@ -266,10 +284,10 @@ export default function Index({ settings = {} }: SettingsProps) {
                                         : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60'
                                 }`}
                             >
-                                <Monitor className="w-5 h-5 text-slate-500" />
+                                <Monitor className="w-5 h-5 text-slate-500 dark:text-slate-400" />
                                 <div>
                                     <div className="font-bold text-xs text-slate-900 dark:text-white">System Auto</div>
-                                    <div className="text-[10px] text-slate-500">Matches visitor OS</div>
+                                    <div className="text-[10px] text-slate-500 dark:text-slate-400">Matches visitor OS</div>
                                 </div>
                             </button>
 
@@ -285,7 +303,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                                 <Moon className="w-5 h-5 text-indigo-400" />
                                 <div>
                                     <div className="font-bold text-xs text-slate-900 dark:text-white">Dark Mode</div>
-                                    <div className="text-[10px] text-slate-500">Obsidian luxury</div>
+                                    <div className="text-[10px] text-slate-500 dark:text-slate-400">Obsidian luxury</div>
                                 </div>
                             </button>
 
@@ -301,15 +319,54 @@ export default function Index({ settings = {} }: SettingsProps) {
                                 <Sun className="w-5 h-5 text-amber-500" />
                                 <div>
                                     <div className="font-bold text-xs text-slate-900 dark:text-white">Light Mode</div>
-                                    <div className="text-[10px] text-slate-500">Clean & crisp</div>
+                                    <div className="text-[10px] text-slate-500 dark:text-slate-400">Clean & crisp</div>
                                 </div>
                             </button>
                         </div>
                     </div>
 
+                    {/* Hero Title Typography & Effect Checkbox */}
+                    <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 space-y-3">
+                        <div className="flex items-start gap-3">
+                            <input
+                                type="checkbox"
+                                id="hero_typewriter_effect"
+                                checked={data.hero_typewriter_effect}
+                                onChange={(e) => setData('hero_typewriter_effect', e.target.checked)}
+                                className="mt-1 h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-brand-600 focus:ring-brand-500 cursor-pointer"
+                            />
+                            <div className="space-y-1">
+                                <label
+                                    htmlFor="hero_typewriter_effect"
+                                    className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 cursor-pointer flex items-center gap-2"
+                                >
+                                    <span>Hero Heading Title: Typewriter Effect</span>
+                                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400">
+                                        {data.hero_typewriter_effect ? 'Typewriter Active' : 'Normal Active'}
+                                    </span>
+                                </label>
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                                    Check to apply the <strong>Typewriter Effect</strong> (titles like &ldquo;Autonomous Agentic AI&rdquo; and &ldquo;Custom Software Systems&rdquo; type out letter-by-letter with a blinking cursor in your selected primary color without gradient). Uncheck to use <strong>Normal Effect</strong> (displays solid, crisp title without typing animation or gradient).
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Interactive mini preview */}
+                        <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span className="text-[10px] uppercase font-bold text-slate-400">Heading Effect Preview:</span>
+                            <span className="font-semibold px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
+                                We Engineer{' '}
+                                <span style={{ color: data.primary_brand_color }} className="font-bold">
+                                    {data.hero_typewriter_effect ? 'Autonomous Agentic AI|' : 'Autonomous Agentic AI'}
+                                </span>{' '}
+                                for Growing Enterprises.
+                            </span>
+                        </div>
+                    </div>
+
                     {/* Live Preview Card */}
                     <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-3">
-                        <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+                        <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                             Live UI Preview With Selected Brand Color
                         </span>
                         <div className="flex flex-wrap items-center gap-3">
@@ -376,7 +433,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                                     Website Brand Logo
                                 </h4>
-                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                                     When uploaded, this logo immediately replaces the site name text across the fixed header navigation, mobile menu, and footer.
                                 </p>
                             </div>
@@ -395,6 +452,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                                         <img
                                             src={logoPreview}
                                             alt="Site logo preview"
+                                            onError={() => setLogoPreview(null)}
                                             className="max-h-full max-w-full object-contain filter dark:brightness-110"
                                         />
                                     ) : (
@@ -434,7 +492,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                                             </Button>
                                         )}
                                     </div>
-                                    <p className="text-[10px] text-slate-500">
+                                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
                                         Recommended: Transparent PNG or SVG (max 5MB).
                                     </p>
                                     {errors.site_logo && (
@@ -450,7 +508,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                                     Browser Tab Favicon
                                 </h4>
-                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                                     The icon that appears in the browser tab bar, bookmarks, and mobile home screen shortcuts.
                                 </p>
                             </div>
@@ -463,6 +521,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                                             <img
                                                 src={faviconPreview}
                                                 alt="Favicon preview"
+                                                onError={() => setFaviconPreview(null)}
                                                 className="w-4 h-4 object-contain shrink-0"
                                             />
                                         ) : (
@@ -503,7 +562,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                                             </Button>
                                         )}
                                     </div>
-                                    <p className="text-[10px] text-slate-500">
+                                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
                                         Accepts .ico, .png, or .svg (32x32 or 64x64, max 2MB).
                                     </p>
                                     {errors.site_favicon && (
@@ -568,12 +627,75 @@ export default function Index({ settings = {} }: SettingsProps) {
 
                     <div>
                         <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
+                            Company Tagline
+                        </label>
+                        <Input
+                            value={data.company_tagline}
+                            onChange={(e) => setData('company_tagline', e.target.value)}
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
                             Physical Office Address
                         </label>
                         <Input
                             value={data.office_address}
                             onChange={(e) => setData('office_address', e.target.value)}
                         />
+                    </div>
+
+                    <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                            Social Media Links
+                        </h4>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">LinkedIn URL</label>
+                                <Input
+                                    type="url"
+                                    placeholder="https://linkedin.com/company/sheba-solutions"
+                                    value={data.social_linkedin}
+                                    onChange={(e) => setData('social_linkedin', e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">X / Twitter URL</label>
+                                <Input
+                                    type="url"
+                                    placeholder="https://x.com/shebasolutions"
+                                    value={data.social_twitter}
+                                    onChange={(e) => setData('social_twitter', e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Facebook URL</label>
+                                <Input
+                                    type="url"
+                                    placeholder="https://facebook.com/shebasolutions"
+                                    value={data.social_facebook}
+                                    onChange={(e) => setData('social_facebook', e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Telegram Channel / Bot URL</label>
+                                <Input
+                                    type="url"
+                                    placeholder="https://t.me/shebasolutions"
+                                    value={data.social_telegram}
+                                    onChange={(e) => setData('social_telegram', e.target.value)}
+                                />
+                            </div>
+                            <div className="sm:col-span-2">
+                                <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">GitHub URL</label>
+                                <Input
+                                    type="url"
+                                    placeholder="https://github.com/shebasolutions"
+                                    value={data.social_github}
+                                    onChange={(e) => setData('social_github', e.target.value)}
+                                />
+                            </div>
+                        </div>
                     </div>
                 </Card>
 
@@ -626,7 +748,7 @@ export default function Index({ settings = {} }: SettingsProps) {
                             value={data.ai_system_prompt}
                             onChange={(e) => setData('ai_system_prompt', e.target.value)}
                         />
-                        <p className="text-[11px] text-slate-500 mt-1">
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                             Controls the conversational persona, pricing suggestions, and qualification rules for the floating AI widget.
                         </p>
                     </div>

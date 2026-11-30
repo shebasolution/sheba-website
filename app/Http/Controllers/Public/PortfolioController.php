@@ -23,9 +23,16 @@ class PortfolioController extends Controller
         }
 
         $projects = $query->get();
+        $categories = Project::query()
+            ->select('category')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category')
+            ->values();
 
         return Inertia::render('Public/Portfolio/Index', [
             'projects' => $projects,
+            'categories' => $categories,
             'currentCategory' => $category ?: 'all',
             'meta' => [
                 'title' => 'Portfolio & Case Studies - Sheba Solutions',

@@ -35,6 +35,90 @@ export interface Service {
     meta_description?: string;
 }
 
+export interface ProductFeature {
+    title: string;
+    description: string;
+}
+
+export interface Product {
+    id: number;
+    slug: string;
+    name: string;
+    tagline: string;
+    description: string;
+    category: string;
+    image_url?: string | null;
+    gallery?: string[] | null;
+    features?: ProductFeature[] | null;
+    highlights?: string[] | null;
+    external_url?: string | null;
+    is_featured: boolean;
+    is_published: boolean;
+    sort_order: number;
+    meta_title?: string | null;
+    meta_description?: string | null;
+}
+
+export interface Announcement {
+    id: number;
+    title: string;
+    slug: string;
+    summary: string;
+    content?: string | null;
+    badge?: string | null;
+    link_url?: string | null;
+    is_published: boolean;
+    published_at?: string | null;
+    expires_at?: string | null;
+    sort_order: number;
+}
+
+export interface AiKnowledgeSource {
+    id: number;
+    title: string;
+    category: string;
+    content: string;
+    source_type: string;
+    keywords?: string[] | null;
+    is_approved: boolean;
+    is_active: boolean;
+    priority: number;
+    updater?: User | null;
+    created_at?: string;
+    updated_at?: string;
+}
+
+export interface ChatMessageItem {
+    id: number;
+    chat_session_id: number;
+    sender_type: 'visitor' | 'bot' | 'agent';
+    message: string;
+    sources?: Array<{ title: string; url?: string | null; source_type?: string }> | null;
+    provider?: string | null;
+    is_error?: boolean;
+    error_message?: string | null;
+    created_at: string;
+}
+
+export interface ChatSessionItem {
+    id: number;
+    session_token: string;
+    visitor_name?: string | null;
+    visitor_email?: string | null;
+    visitor_phone?: string | null;
+    visitor_company?: string | null;
+    interested_item?: string | null;
+    lead_id?: number | null;
+    lead?: Lead | null;
+    ip_address?: string | null;
+    last_message_at?: string | null;
+    message_count: number;
+    status: string;
+    messages?: ChatMessageItem[];
+    created_at: string;
+    updated_at: string;
+}
+
 export interface ProjectResult {
     metric: string;
     label: string;
@@ -96,6 +180,7 @@ export interface LeadNote {
 export interface Lead {
     id: number;
     type: 'contact' | 'quote' | 'ai_chat';
+    source?: string;
     name: string;
     email: string;
     phone?: string;
@@ -106,7 +191,12 @@ export interface Lead {
     message?: string;
     metadata?: Record<string, any>;
     status: 'new' | 'contacted' | 'qualified' | 'won' | 'lost';
+    follow_up_status?: 'pending' | 'scheduled' | 'followed_up' | 'closed';
+    consent_given?: boolean;
+    consent_given_at?: string | null;
     assigned_to?: User;
+    chat_session_id?: number | null;
+    chat_session?: ChatSessionItem | null;
     notes?: LeadNote[];
     ip_address?: string;
     created_at: string;
@@ -166,6 +256,7 @@ export interface FaqItem {
     question: string;
     answer: string;
     sort_order: number;
+    is_active?: boolean;
 }
 
 export interface PageBlock {
@@ -221,6 +312,7 @@ export interface PageProps<T = Record<string, unknown>> {
     };
     company: {
         name: string;
+        tagline?: string;
         logo?: string | null;
         favicon?: string | null;
         taglines: string[];
@@ -228,10 +320,26 @@ export interface PageProps<T = Record<string, unknown>> {
         phone: string;
         email: string;
         whatsapp: string;
+        address?: string;
         domain: string;
         brand_color?: string;
         brand_text_color?: string;
         default_theme?: string;
+        hero_typewriter_effect?: boolean;
+        ai_enabled?: boolean;
+        social?: {
+            linkedin?: string;
+            twitter?: string;
+            facebook?: string;
+            telegram?: string;
+            github?: string;
+        };
+    };
+    navigation?: {
+        hasPortfolio: boolean;
+        services: Array<{ id: number; slug: string; name: string; tagline: string; icon: string }>;
+        products: Array<{ id: number; slug: string; name: string; category: string }>;
+        announcements: Array<{ id: number; title: string; slug: string; summary: string; badge?: string | null; link_url?: string | null }>;
     };
     locale: string;
     [key: string]: any;

@@ -13,7 +13,7 @@ interface PublicLayoutProps {
 
 export function PublicLayout({ children }: PublicLayoutProps) {
     return (
-        <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-[#050811] dark:text-slate-100 transition-colors duration-200">
+        <div className="min-h-screen flex flex-col sheba-light-gradient text-slate-900 dark:text-slate-100 transition-colors duration-200">
             {/* Top Navigation */}
             <Navbar />
 

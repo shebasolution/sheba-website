@@ -73,7 +73,14 @@ class SettingController extends Controller
 
         foreach ($data as $key => $val) {
             if ($val !== null) {
-                Setting::set($key, is_array($val) ? json_encode($val) : (string) $val);
+                if (is_bool($val)) {
+                    $savedVal = $val ? '1' : '0';
+                } elseif (is_array($val)) {
+                    $savedVal = json_encode($val);
+                } else {
+                    $savedVal = (string) $val;
+                }
+                Setting::set($key, $savedVal);
             }
         }
 

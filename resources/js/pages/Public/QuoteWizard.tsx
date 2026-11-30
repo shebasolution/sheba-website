@@ -200,12 +200,12 @@ export default function QuoteWizard({ services }: QuoteWizardProps) {
                                             ? 'bg-amber-500 text-slate-950 ring-4 ring-amber-500/20'
                                             : step > s
                                             ? 'bg-emerald-500 text-white'
-                                            : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                                            : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
                                     }`}
                                 >
                                     {step > s ? <Check className="w-4 h-4" /> : s}
                                 </div>
-                                <span className="text-xs font-medium hidden sm:inline text-slate-500">
+                                <span className="text-xs font-medium hidden sm:inline text-slate-500 dark:text-slate-400">
                                     {s === 1 ? 'Service' : s === 2 ? 'Platforms' : s === 3 ? 'Features' : 'Delivery'}
                                 </span>
                             </div>
@@ -267,7 +267,7 @@ export default function QuoteWizard({ services }: QuoteWizardProps) {
                                                     <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                                                         Step 1: Select Primary System Architecture
                                                     </h2>
-                                                    <p className="text-xs text-slate-500 mt-1">
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                                                         Choose the foundational core you want us to build.
                                                     </p>
                                                 </div>
@@ -293,7 +293,7 @@ export default function QuoteWizard({ services }: QuoteWizardProps) {
                                                             <div className="font-bold text-sm text-slate-900 dark:text-white">
                                                                 {s}
                                                             </div>
-                                                            <p className="text-xs text-slate-500 mt-1">
+                                                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                                                                 {s === 'ERP Systems'
                                                                     ? 'Multi-branch inventory, billing, HR, and accounting'
                                                                     : s === 'Agentic AI Solutions'
@@ -322,7 +322,7 @@ export default function QuoteWizard({ services }: QuoteWizardProps) {
                                                     <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                                                         Step 2: Target Platforms & Deployments
                                                     </h2>
-                                                    <p className="text-xs text-slate-500 mt-1">
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                                                         Select all environments your users will access the platform from.
                                                     </p>
                                                 </div>
@@ -378,7 +378,7 @@ export default function QuoteWizard({ services }: QuoteWizardProps) {
                                                     <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                                                         Step 3: Core Architectural Features
                                                     </h2>
-                                                    <p className="text-xs text-slate-500 mt-1">
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                                                         Select capabilities required for your version 1.0 deployment.
                                                     </p>
                                                 </div>
@@ -430,7 +430,7 @@ export default function QuoteWizard({ services }: QuoteWizardProps) {
                                                                 <div className="text-xs font-bold text-slate-900 dark:text-white">
                                                                     {u.label}
                                                                 </div>
-                                                                <div className="text-[11px] text-slate-500">
+                                                                <div className="text-[11px] text-slate-500 dark:text-slate-400">
                                                                     {u.time}
                                                                 </div>
                                                             </div>
@@ -458,7 +458,7 @@ export default function QuoteWizard({ services }: QuoteWizardProps) {
                                                     <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                                                         Step 4: Transmit Scope to Architecture Director
                                                     </h2>
-                                                    <p className="text-xs text-slate-500 mt-1">
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                                                         Enter your corporate contact details to record this quote and lock in current sprint availability.
                                                     </p>
                                                 </div>

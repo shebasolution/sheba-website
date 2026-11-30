@@ -135,7 +135,7 @@ export default function Index({ posts, currentCategory }: BlogIndexProps) {
                                     </div>
 
                                     <div className="p-6 pt-0 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                                        <div className="flex items-center gap-2 text-xs text-slate-500">
+                                        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                                             <User className="w-3.5 h-3.5" />
                                             <span>{post.author?.name || 'Sheba Architecture Fleet'}</span>
                                         </div>
@@ -162,7 +162,7 @@ export default function Index({ posts, currentCategory }: BlogIndexProps) {
                                     </Button>
                                 </Link>
                             )}
-                            <span className="text-xs text-slate-500">
+                            <span className="text-xs text-slate-500 dark:text-slate-400">
                                 Page {posts.current_page} of {posts.last_page}
                             </span>
                             {posts.next_page_url && (

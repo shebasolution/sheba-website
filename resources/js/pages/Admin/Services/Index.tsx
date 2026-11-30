@@ -36,6 +36,8 @@ export default function Index({ services = [] }: ServicesProps) {
         icon: 'Layers',
         tech_stack_input: '',
         is_active: true,
+        meta_title: '',
+        meta_description: '',
     });
 
     const openCreateModal = () => {
@@ -53,6 +55,8 @@ export default function Index({ services = [] }: ServicesProps) {
             icon: service.icon || 'Layers',
             tech_stack_input: service.tech_stack ? service.tech_stack.join(', ') : '',
             is_active: service.is_active,
+            meta_title: service.meta_title || '',
+            meta_description: service.meta_description || '',
         });
         setIsModalOpen(true);
     };
@@ -71,6 +75,8 @@ export default function Index({ services = [] }: ServicesProps) {
             icon: data.icon,
             tech_stack: techStackArray,
             is_active: data.is_active,
+            meta_title: data.meta_title || null,
+            meta_description: data.meta_description || null,
         };
 
         if (editingService) {
@@ -160,7 +166,7 @@ export default function Index({ services = [] }: ServicesProps) {
                                 href={toUrl(`/services/${service.slug}`)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-xs text-slate-500 hover:text-amber-500 inline-flex items-center gap-1"
+                                className="text-xs text-slate-500 dark:text-slate-400 hover:text-amber-500 inline-flex items-center gap-1"
                             >
                                 <Eye className="w-3.5 h-3.5" />
                                 <span>Preview</span>
@@ -253,6 +259,29 @@ export default function Index({ services = [] }: ServicesProps) {
                                     value={data.tech_stack_input}
                                     onChange={(e) => setData('tech_stack_input', e.target.value)}
                                 />
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                                <div>
+                                    <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
+                                        SEO Meta Title
+                                    </label>
+                                    <Input
+                                        placeholder="Service SEO title"
+                                        value={data.meta_title}
+                                        onChange={(e) => setData('meta_title', e.target.value)}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
+                                        SEO Meta Description
+                                    </label>
+                                    <Input
+                                        placeholder="Short search description"
+                                        value={data.meta_description}
+                                        onChange={(e) => setData('meta_description', e.target.value)}
+                                    />
+                                </div>
                             </div>
 
                             <div className="flex items-center gap-2 pt-2">

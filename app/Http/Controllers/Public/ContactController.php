@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Faq;
 use App\Models\Lead;
+use App\Models\Page;
+use App\Models\Product;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,17 +20,21 @@ class ContactController extends Controller
     /**
      * Display the Contact page.
      */
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $services = Service::active()->get(['name', 'slug']);
-        $faqs = Faq::active()->take(4)->get();
+        $services = Service::active()->take(6)->get(['name', 'slug']);
+        $products = Product::published()->get(['name', 'slug']);
+        $faqs = Faq::active()->take(6)->get();
+        $contactPage = Page::where('slug', 'contact')->first();
 
         return Inertia::render('Public/Contact', [
             'services' => $services,
+            'products' => $products,
             'faqs' => $faqs,
+            'preselectedInterest' => $request->query('interest', ''),
             'meta' => [
-                'title' => 'Contact Us & Start a Project - Sheba Solutions',
-                'description' => 'Get in touch with Sheba Solutions engineering team. Offices in Addis Ababa, Ethiopia with international client operations.',
+                'title' => $contactPage?->meta_title ?: 'Contact Us | Sheba Solutions',
+                'description' => $contactPage?->meta_description ?: 'Get in touch with Sheba Solutions to discuss custom software, ERP & Odoo implementation, AI automation, or our business software products.',
             ],
         ]);
     }
@@ -40,7 +46,6 @@ class ContactController extends Controller
     {
         // 1. Honeypot check
         if ($request->filled('website_url_hp')) {
-            // Silently redirect bot submissions without processing
             return redirect()->back()->with('success', 'Your message has been received.');
         }
 
@@ -67,6 +72,7 @@ class ContactController extends Controller
         // 4. Create Lead in CRM
         Lead::create([
             'type' => 'contact',
+            'source' => 'contact_form',
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
@@ -75,9 +81,12 @@ class ContactController extends Controller
             'budget_range' => $validated['budget_range'] ?? null,
             'message' => $validated['message'],
             'status' => 'new',
+            'follow_up_status' => 'pending',
+            'consent_given' => true,
+            'consent_given_at' => now(),
             'ip_address' => $request->ip(),
         ]);
 
-        return redirect()->back()->with('success', 'Thank you! Your message has been sent to our engineering team. We will respond within 24 business hours.');
+        return redirect()->back()->with('success', 'Thank you! Your inquiry has been received. A member of our team will follow up within one business day.');
     }
 }

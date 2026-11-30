@@ -17,6 +17,13 @@
 /public/hot
 /public/storage
 /storage/*.key
+/storage/*.lock
+/storage/*/*.lock
+/storage/app/*.lock
+/storage/app/dist/
+/storage/framework/*.lock
+*.sql
+SHB-BOLE-0006-qr.svg
 /storage/pail
 /vendor
 Homestead.json

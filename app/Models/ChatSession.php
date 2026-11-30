@@ -16,9 +16,22 @@ class ChatSession extends Model
         'visitor_name',
         'visitor_email',
         'visitor_phone',
+        'visitor_company',
+        'interested_item',
         'lead_id',
         'ip_address',
+        'last_message_at',
+        'message_count',
+        'status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'last_message_at' => 'datetime',
+            'message_count' => 'integer',
+        ];
+    }
 
     public function messages(): HasMany
     {

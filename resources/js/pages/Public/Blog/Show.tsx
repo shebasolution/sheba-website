@@ -47,7 +47,7 @@ export default function Show({ post, relatedPosts }: BlogShowProps) {
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                     <Link
                         href="/blog"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-amber-500 mb-6 transition"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-amber-500 mb-6 transition"
                     >
                         <ArrowLeft className="w-4 h-4" />
                         <span>Back to all insights</span>
@@ -58,7 +58,7 @@ export default function Show({ post, relatedPosts }: BlogShowProps) {
                             <Badge variant="default" className="capitalize text-xs">
                                 {post.category}
                             </Badge>
-                            <span className="text-xs text-slate-500 flex items-center gap-1">
+                            <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
                                 <Clock className="w-3.5 h-3.5" />
                                 {post.reading_time_minutes} min read
                             </span>
@@ -72,7 +72,7 @@ export default function Show({ post, relatedPosts }: BlogShowProps) {
                             {post.excerpt}
                         </p>
 
-                        <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+                        <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
                             <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center font-bold text-amber-500">
                                     {(post.author?.name || 'S').charAt(0)}

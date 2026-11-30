@@ -14,116 +14,129 @@ import {
     MessageCircle,
     Send,
     CheckCircle2,
-    AlertCircle,
     HelpCircle,
     Clock,
+    Bot,
 } from 'lucide-react';
 
 interface ContactProps {
     services: Array<{ name: string; slug: string }>;
+    products?: Array<{ name: string; slug: string }>;
     faqs: FaqItem[];
+    preselectedInterest?: string;
+    meta?: {
+        title?: string;
+        description?: string;
+    };
 }
 
-export default function Contact({ services, faqs }: ContactProps) {
+export default function Contact({
+    services,
+    products = [],
+    faqs,
+    preselectedInterest = '',
+    meta,
+}: ContactProps) {
     const { flash, company } = usePage<PageProps>().props;
+    const companyName = company?.name || 'Sheba Solutions';
+    const address = company?.address || 'Bole Sub-City, Addis Ababa, Ethiopia';
+    const email = company?.email || 'contact@shebasolution.com';
+    const phone = company?.phone || '+251 911 000 000';
+    const whatsappDigits = (company?.whatsapp || '251911000000').replace(/[^0-9]/g, '') || '251911000000';
+    const aiEnabled = company?.ai_enabled !== false;
 
-    const { data, setData, post, processing, errors, reset, recentlySuccessful } = useForm({
+    const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
         phone: '',
         company: '',
-        service_interested: '',
-        budget_range: '',
+        service_interested: preselectedInterest || '',
         message: '',
-        website_url_hp: '', // Honeypot field for anti-spam bots
+        website_url_hp: '', // Honeypot anti-spam field
     });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         post('/contact', {
-            onSuccess: () => reset(),
+            onSuccess: () => reset('name', 'email', 'phone', 'company', 'message'),
         });
     };
-
-    const budgetRanges = [
-        '< $5,000 USD',
-        '$5,000 - $15,000 USD',
-        '$15,000 - $35,000 USD',
-        '$35,000 - $75,000 USD',
-        '$75,000+ USD (Enterprise Tier)',
-    ];
 
     return (
         <PublicLayout>
             <Head>
-                <title>Contact Engineering & Architectural Advisory | Sheba Solutions</title>
+                <title>{meta?.title || `Contact Us | ${companyName}`}</title>
                 <meta
                     name="description"
-                    content="Contact Sheba Solutions engineering team. Offices in Addis Ababa, Ethiopia with international client deployments."
+                    content={meta?.description || `Get in touch with ${companyName} to discuss your software, ERP, Odoo, or AI project requirements.`}
                 />
             </Head>
 
             {/* Header */}
-            <section className="pt-12 pb-16 border-b border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/30">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-                    <Badge variant="outline" className="text-amber-600 dark:text-amber-400 border-amber-500/30">
-                        Direct Architectural Connection
+            <section className="relative overflow-hidden py-14 md:py-20 border-b border-slate-200/80 dark:border-slate-800/80 hero-mesh">
+                <div
+                    className="absolute inset-0 sheba-tech-grid opacity-45 dark:opacity-25 pointer-events-none [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_80%)]"
+                    aria-hidden="true"
+                />
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4 relative z-10">
+                    <Badge variant="brand" className="text-xs">
+                        Get In Touch
                     </Badge>
-                    <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                        Start Your Engineering Discovery
+                    <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                        Let’s Start a Conversation
                     </h1>
                     <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-300">
-                        Whether you need a custom enterprise ERP, autonomous agentic workflow, or offline-first mobile architecture, we respond within 24 business hours.
+                        Have a project in mind or want to learn more about our software products and services? Tell us what your organization needs and we will follow up promptly.
                     </p>
                 </div>
             </section>
 
             {/* Main Contact Grid */}
-            <section className="py-20">
+            <section className="py-16 md:py-20">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-                        {/* Left: Contact Info & Channels */}
-                        <div className="lg:col-span-5 space-y-8">
+                        {/* Left: Contact Channels */}
+                        <div className="lg:col-span-5 space-y-6">
                             <div>
-                                <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-                                    Engineering Headquarters
+                                <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+                                    Direct Contact Channels
                                 </h2>
                                 <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
-                                    Our core team operates out of Addis Ababa with client systems deployed across East Africa, Europe, and the Middle East.
+                                    Reach {companyName} directly via email, phone, WhatsApp, or visit our office.
                                 </p>
                             </div>
 
                             <div className="space-y-4">
                                 <Card className="p-4 flex items-start gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 shrink-0">
+                                    <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400 shrink-0">
                                         <MapPin className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h3 className="font-bold text-sm text-slate-900 dark:text-white">Addis Ababa, Ethiopia</h3>
-                                        <p className="text-xs text-slate-500">Bole Sub-City, Addis Ababa</p>
+                                        <h3 className="font-bold text-sm text-slate-900 dark:text-white">Office Address</h3>
+                                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{address}</p>
                                     </div>
                                 </Card>
 
                                 <Card className="p-4 flex items-start gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-500 shrink-0">
+                                    <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400 shrink-0">
                                         <Mail className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h3 className="font-bold text-sm text-slate-900 dark:text-white">Email Us</h3>
-                                        <a href={`mailto:${company?.email || 'contact@shebasolutions.com'}`} className="text-xs text-amber-500 hover:underline">
-                                            {company?.email || 'contact@shebasolutions.com'}
+                                        <h3 className="font-bold text-sm text-slate-900 dark:text-white">Email</h3>
+                                        <a href={`mailto:${email}`} className="text-xs text-brand-600 dark:text-brand-400 hover:underline mt-0.5 inline-block">
+                                            {email}
                                         </a>
                                     </div>
                                 </Card>
 
                                 <Card className="p-4 flex items-start gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0">
+                                    <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400 shrink-0">
                                         <Phone className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h3 className="font-bold text-sm text-slate-900 dark:text-white">Phone Support</h3>
-                                        <a href={`tel:${company?.phone || '+251911000000'}`} className="text-xs text-slate-600 dark:text-slate-300 hover:text-amber-500">
-                                            {company?.phone || '+251 911 000 000'}
+                                        <h3 className="font-bold text-sm text-slate-900 dark:text-white">Phone</h3>
+                                        <a href={`tel:${phone.replace(/\s+/g, '')}`} className="text-xs text-slate-600 dark:text-slate-300 hover:text-brand-500 mt-0.5 inline-block">
+                                            {phone}
                                         </a>
                                     </div>
                                 </Card>
@@ -133,42 +146,62 @@ export default function Contact({ services, faqs }: ContactProps) {
                                         <MessageCircle className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h3 className="font-bold text-sm text-slate-900 dark:text-white">WhatsApp Direct</h3>
+                                        <h3 className="font-bold text-sm text-slate-900 dark:text-white">WhatsApp</h3>
                                         <a
-                                            href={`https://wa.me/${(company?.whatsapp || '251911000000').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                                                'Hello Sheba Solutions, I would like to inquire about an engineering project.'
+                                            href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
+                                                `Hello ${companyName}, I would like to discuss a software project or product.`
                                             )}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="text-xs text-emerald-500 hover:underline inline-flex items-center gap-1 font-semibold"
+                                            className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 font-semibold mt-0.5"
                                         >
-                                            <span>Chat with Lead Architect</span>
+                                            <span>Message us on WhatsApp</span>
                                         </a>
                                     </div>
                                 </Card>
                             </div>
 
-                            <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-3 text-xs text-slate-500">
-                                <Clock className="w-4 h-4 text-amber-500 shrink-0" />
-                                <span>Typical reply window: Under 24 business hours</span>
+                            {aiEnabled && (
+                                <Card className="p-4 bg-brand-500/[0.05] dark:bg-brand-500/10 border-brand-500/20 flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-3 text-xs">
+                                        <Bot className="w-5 h-5 text-brand-500 shrink-0" />
+                                        <span className="text-slate-700 dark:text-slate-200 font-medium">
+                                            Need instant answers about our services or products?
+                                        </span>
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => window.dispatchEvent(new CustomEvent('sheba:open-ai-chat'))}
+                                        className="shrink-0"
+                                    >
+                                        Ask Sheba AI
+                                    </Button>
+                                </Card>
+                            )}
+
+                            <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
+                                <Clock className="w-4 h-4 text-brand-500 shrink-0" />
+                                <span>We typically respond to new inquiries within one business day.</span>
                             </div>
                         </div>
 
-                        {/* Right: Contact Form */}
+                        {/* Right: Clean Inquiry Form */}
                         <div className="lg:col-span-7">
-                            <Card className="p-8 border-amber-500/30 shadow-xl">
+                            <Card className="p-6 sm:p-8 shadow-lg bg-white dark:bg-slate-900/70">
                                 {flash?.success && (
-                                    <div className="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-3 text-emerald-400 text-sm">
+                                    <div className="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-3 text-emerald-700 dark:text-emerald-300 text-sm">
                                         <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
                                         <div>
-                                            <div className="font-bold">Message Received!</div>
+                                            <div className="font-bold">Inquiry Submitted</div>
                                             <div>{flash.success}</div>
                                         </div>
                                     </div>
                                 )}
 
                                 <form onSubmit={handleSubmit} className="space-y-5">
-                                    {/* Honeypot field (hidden from humans, catches automated spam bots) */}
+                                    {/* Honeypot anti-spam field */}
                                     <div className="hidden" aria-hidden="true">
                                         <input
                                             type="text"
@@ -183,11 +216,11 @@ export default function Contact({ services, faqs }: ContactProps) {
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div>
                                             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                                                Your Full Name *
+                                                Full Name *
                                             </label>
                                             <Input
                                                 required
-                                                placeholder="e.g. Abebe Bikila"
+                                                placeholder="Your full name"
                                                 value={data.name}
                                                 onChange={(e) => setData('name', e.target.value)}
                                             />
@@ -198,7 +231,7 @@ export default function Contact({ services, faqs }: ContactProps) {
 
                                         <div>
                                             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                                                Corporate Email *
+                                                Email Address *
                                             </label>
                                             <Input
                                                 required
@@ -216,7 +249,7 @@ export default function Contact({ services, faqs }: ContactProps) {
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div>
                                             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                                                Phone / WhatsApp Number
+                                                Phone Number
                                             </label>
                                             <Input
                                                 placeholder="+251 9... or international"
@@ -233,7 +266,7 @@ export default function Contact({ services, faqs }: ContactProps) {
                                                 Company / Organization
                                             </label>
                                             <Input
-                                                placeholder="e.g. Nile Logistics Plc"
+                                                placeholder="Organization name"
                                                 value={data.company}
                                                 onChange={(e) => setData('company', e.target.value)}
                                             />
@@ -243,53 +276,44 @@ export default function Contact({ services, faqs }: ContactProps) {
                                         </div>
                                     </div>
 
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        <div>
-                                            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                                                Service of Interest
-                                            </label>
-                                            <select
-                                                className="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                                                value={data.service_interested}
-                                                onChange={(e) => setData('service_interested', e.target.value)}
-                                            >
-                                                <option value="">Select a service...</option>
+                                    <div>
+                                        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                                            Service or Product of Interest
+                                        </label>
+                                        <select
+                                            className="w-full h-10 px-3 py-2 text-sm rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                                            value={data.service_interested}
+                                            onChange={(e) => setData('service_interested', e.target.value)}
+                                        >
+                                            <option value="">Select a service or product...</option>
+                                            <optgroup label="Services">
                                                 {services.map((s) => (
-                                                    <option key={s.slug} value={s.name}>
+                                                    <option key={`s-${s.slug}`} value={s.name}>
                                                         {s.name}
                                                     </option>
                                                 ))}
-                                                <option value="Other Custom Inquiry">Other Custom Inquiry</option>
-                                            </select>
-                                        </div>
-
-                                        <div>
-                                            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                                                Indicative Budget Range
-                                            </label>
-                                            <select
-                                                className="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                                                value={data.budget_range}
-                                                onChange={(e) => setData('budget_range', e.target.value)}
-                                            >
-                                                <option value="">Select a range...</option>
-                                                {budgetRanges.map((b) => (
-                                                    <option key={b} value={b}>
-                                                        {b}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
+                                            </optgroup>
+                                            {products.length > 0 && (
+                                                <optgroup label="Products">
+                                                    {products.map((p) => (
+                                                        <option key={`p-${p.slug}`} value={p.name}>
+                                                            {p.name}
+                                                        </option>
+                                                    ))}
+                                                </optgroup>
+                                            )}
+                                            <option value="General Inquiry">General Inquiry</option>
+                                        </select>
                                     </div>
 
                                     <div>
                                         <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                                            Project Brief or Architectural Scope *
+                                            Project Description or Message *
                                         </label>
                                         <Textarea
                                             required
                                             rows={5}
-                                            placeholder="Tell us about the problem you are solving, existing systems, user counts, and target go-live date..."
+                                            placeholder="Share a brief overview of what you are looking to build or improve..."
                                             value={data.message}
                                             onChange={(e) => setData('message', e.target.value)}
                                         />
@@ -300,17 +324,14 @@ export default function Contact({ services, faqs }: ContactProps) {
 
                                     <Button
                                         type="submit"
+                                        variant="brand"
                                         size="lg"
-                                        className="w-full shadow-lg shadow-amber-500/20"
+                                        className="w-full"
                                         disabled={processing}
                                     >
                                         <Send className="w-4 h-4 mr-2" />
-                                        {processing ? 'Submitting to CRM...' : 'Transmit Project Brief'}
+                                        {processing ? 'Sending Inquiry...' : 'Send Message'}
                                     </Button>
-
-                                    <p className="text-center text-xs text-slate-500 pt-2">
-                                        Protected by Zero-Trust encryption. We sign mutual NDAs prior to deep technical architecture reviews.
-                                    </p>
                                 </form>
                             </Card>
                         </div>
@@ -320,18 +341,18 @@ export default function Contact({ services, faqs }: ContactProps) {
 
             {/* Quick FAQs */}
             {faqs && faqs.length > 0 && (
-                <section className="py-16 bg-slate-100/50 dark:bg-slate-900/30 border-t border-slate-200 dark:border-slate-800">
+                <section id="faq" className="py-16 bg-white dark:bg-[#070b16] border-t border-slate-200/80 dark:border-slate-800/80">
                     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="text-center mb-10">
-                            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-                                Frequently Asked Questions Before Engaging
+                            <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+                                Frequently Asked Questions
                             </h2>
                         </div>
                         <div className="space-y-4">
                             {faqs.map((faq) => (
-                                <Card key={faq.id} className="p-6">
+                                <Card key={faq.id} className="p-6 bg-slate-50/50 dark:bg-slate-900/60">
                                     <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                        <HelpCircle className="w-4 h-4 text-amber-500" />
+                                        <HelpCircle className="w-4 h-4 text-brand-500 shrink-0" />
                                         <span>{faq.question}</span>
                                     </h3>
                                     <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 pl-6 leading-relaxed">

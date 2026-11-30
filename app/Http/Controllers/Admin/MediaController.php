@@ -28,7 +28,7 @@ class MediaController extends Controller
         foreach ($files as $file) {
             $media[] = [
                 'name' => $file->getFilename(),
-                'url' => asset('uploads/'.$file->getFilename()),
+                'url' => '/uploads/'.$file->getFilename(),
                 'size' => round($file->getSize() / 1024, 1).' KB',
                 'created_at' => date('Y-m-d H:i', $file->getMTime()),
             ];

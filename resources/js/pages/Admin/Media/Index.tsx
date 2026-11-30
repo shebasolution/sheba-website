@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { AdminLayout } from '@/layouts/AdminLayout';
+import { toUrl } from '@/lib/url';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -67,7 +68,7 @@ export default function Index({ media = [] }: MediaProps) {
             <Head title="Media Library - Sheba Admin" />
 
             {/* Upload Area */}
-            <Card className="p-6 mb-8 border-dashed border-2 border-amber-500/30">
+            <Card className="p-6 mb-8 border-dashed border-2 border-brand-500/35">
                 <form onSubmit={handleUpload} className="flex flex-col sm:flex-row items-center gap-4">
                     <div className="flex-1 w-full">
                         <label className="block text-xs font-semibold uppercase text-slate-700 dark:text-slate-300 mb-1">
@@ -99,18 +100,19 @@ export default function Index({ media = [] }: MediaProps) {
             {mediaList.length === 0 ? (
                 <div className="text-center py-16">
                     <ImageIcon className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-                    <p className="text-slate-500 text-sm">No uploaded media files yet.</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-sm">No uploaded media files yet.</p>
                 </div>
             ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                     {mediaList.map((item) => (
                         <Card key={item.name} className="overflow-hidden flex flex-col justify-between group">
-                            <div className="aspect-square bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden relative">
+                            <div className="aspect-square bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden relative p-3">
                                 {item.name.match(/\.(jpg|jpeg|png|webp|svg)$/i) ? (
                                     <img
-                                        src={item.url}
+                                        src={toUrl(item.url)}
                                         alt={item.name}
-                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                                        loading="lazy"
+                                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
                                     />
                                 ) : (
                                     <div className="flex flex-col items-center text-slate-400">
@@ -124,7 +126,7 @@ export default function Index({ media = [] }: MediaProps) {
                                 <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
                                     {item.name}
                                 </div>
-                                <div className="flex items-center justify-between text-[10px] text-slate-500">
+                                <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
                                     <span>{item.size}</span>
                                     <span>{item.created_at}</span>
                                 </div>

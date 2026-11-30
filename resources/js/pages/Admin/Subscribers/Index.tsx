@@ -2,8 +2,16 @@ import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import {
+    DataTable,
+    TableBody,
+    TableCell,
+    TableEmptyState,
+    TableHead,
+    TableHeadCell,
+    TableRow,
+} from '@/components/ui/table';
 import { Download, Mail, Bell, CheckCircle2 } from 'lucide-react';
 import { toUrl } from '@/lib/url';
 
@@ -44,63 +52,69 @@ export default function Index({ subscribers = { data: [], current_page: 1, last_
         >
             <Head title="Subscribers - Sheba Admin" />
 
-            <Card className="overflow-hidden max-w-4xl">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-100 dark:bg-slate-800/60 uppercase font-semibold text-slate-500 text-[10px] tracking-wider">
-                            <tr>
-                                <th className="px-5 py-3">Subscriber Email</th>
-                                <th className="px-5 py-3">Status</th>
-                                <th className="px-5 py-3">Subscribed On</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                            {subscriberList.length > 0 ? (
-                                subscriberList.map((s) => (
-                                    <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                                        <td className="px-5 py-3.5 font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                            <Mail className="w-3.5 h-3.5 text-amber-500" />
-                                            <span>{s.email}</span>
-                                        </td>
-                                        <td className="px-5 py-3.5">
-                                            <Badge variant={s.is_verified ? 'default' : 'outline'} className="text-[10px]">
-                                                {s.is_verified ? 'Verified' : 'Pending'}
-                                            </Badge>
-                                        </td>
-                                        <td className="px-5 py-3.5 text-slate-500 text-[11px]">
-                                            {new Date(s.created_at).toLocaleDateString()}
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan={3} className="px-5 py-8 text-center text-slate-500">
-                                        No subscribers yet.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-
-                {subscribers.last_page > 1 && (
-                    <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
-                        <span className="text-slate-500">Total {subscribers.total} subscribers</span>
-                        <div className="flex gap-2">
-                            {subscribers.prev_page_url && (
-                                <Link href={subscribers.prev_page_url}>
-                                    <Button variant="outline" size="sm">Previous</Button>
-                                </Link>
-                            )}
-                            {subscribers.next_page_url && (
-                                <Link href={subscribers.next_page_url}>
-                                    <Button variant="outline" size="sm">Next</Button>
-                                </Link>
-                            )}
-                        </div>
-                    </div>
-                )}
-            </Card>
+            <DataTable
+                className="max-w-4xl"
+                footer={
+                    subscribers.last_page > 1 ? (
+                        <>
+                            <span className="text-slate-500 dark:text-slate-400">
+                                Total {subscribers.total} subscribers
+                            </span>
+                            <div className="flex gap-2">
+                                {subscribers.prev_page_url && (
+                                    <Link href={subscribers.prev_page_url}>
+                                        <Button variant="outline" size="sm">Previous</Button>
+                                    </Link>
+                                )}
+                                {subscribers.next_page_url && (
+                                    <Link href={subscribers.next_page_url}>
+                                        <Button variant="outline" size="sm">Next</Button>
+                                    </Link>
+                                )}
+                            </div>
+                        </>
+                    ) : undefined
+                }
+            >
+                <TableHead>
+                    <tr>
+                        <TableHeadCell>Subscriber Email</TableHeadCell>
+                        <TableHeadCell>Status</TableHeadCell>
+                        <TableHeadCell>Subscribed On</TableHeadCell>
+                    </tr>
+                </TableHead>
+                <TableBody>
+                    {subscriberList.length > 0 ? (
+                        subscriberList.map((s) => (
+                            <TableRow key={s.id}>
+                                <TableCell>
+                                    <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                                        <span className="w-7 h-7 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+                                            <Mail className="w-3.5 h-3.5" />
+                                        </span>
+                                        <span>{s.email}</span>
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                    <Badge variant={s.is_verified ? 'success' : 'outline'} className="text-[10px]">
+                                        {s.is_verified ? 'Verified' : 'Pending'}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell className="text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
+                                    {new Date(s.created_at).toLocaleDateString()}
+                                </TableCell>
+                            </TableRow>
+                        ))
+                    ) : (
+                        <TableEmptyState
+                            colSpan={3}
+                            icon={<Mail className="w-5 h-5" />}
+                            title="No subscribers yet"
+                            description="Newsletter signups from the public website will appear here."
+                        />
+                    )}
+                </TableBody>
+            </DataTable>
         </AdminLayout>
     );
 }

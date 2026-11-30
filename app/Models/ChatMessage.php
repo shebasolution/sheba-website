@@ -15,12 +15,18 @@ class ChatMessage extends Model
         'sender_type',
         'message',
         'metadata',
+        'sources',
+        'provider',
+        'is_error',
+        'error_message',
     ];
 
     protected function casts(): array
     {
         return [
             'metadata' => 'array',
+            'sources' => 'array',
+            'is_error' => 'boolean',
         ];
     }
 

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\AiAssistantController as AdminAiAssistantController;
+use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\ClientController as AdminClientController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
@@ -8,6 +10,7 @@ use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PageBlockController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
@@ -25,12 +28,15 @@ use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\LegalController;
 use App\Http\Controllers\Public\PortfolioController;
+use App\Http\Controllers\Public\ProductController;
 use App\Http\Controllers\Public\QuoteWizardController;
 use App\Http\Controllers\Public\SeoController;
 use App\Http\Controllers\Public\ServiceController;
 use App\Http\Controllers\Public\SitemapController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+
+require __DIR__.'/installer.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -41,6 +47,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
 Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
+
+Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
 
 Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio.index');
 Route::get('/portfolio/{slug}', [PortfolioController::class, 'show'])->name('portfolio.show');
@@ -104,6 +113,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     // Leads & CRM
     Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
     Route::post('/leads/{lead}/status', [LeadController::class, 'updateStatus'])->name('leads.status');
+    Route::post('/leads/{lead}/follow-up', [LeadController::class, 'updateFollowUp'])->name('leads.follow-up');
     Route::post('/leads/{lead}/notes', [LeadController::class, 'addNote'])->name('leads.notes');
     Route::get('/leads/export/csv', [LeadController::class, 'exportCsv'])->name('leads.export');
 
@@ -112,6 +122,26 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::post('/services', [AdminServiceController::class, 'store'])->name('services.store');
     Route::put('/services/{service}', [AdminServiceController::class, 'update'])->name('services.update');
     Route::delete('/services/{service}', [AdminServiceController::class, 'destroy'])->name('services.destroy');
+
+    // Products CMS
+    Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
+    Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
+    Route::match(['post', 'put'], '/products/{product}', [AdminProductController::class, 'update'])->name('products.update');
+    Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
+
+    // Announcements CMS
+    Route::get('/announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
+    Route::post('/announcements', [AdminAnnouncementController::class, 'store'])->name('announcements.store');
+    Route::put('/announcements/{announcement}', [AdminAnnouncementController::class, 'update'])->name('announcements.update');
+    Route::delete('/announcements/{announcement}', [AdminAnnouncementController::class, 'destroy'])->name('announcements.destroy');
+
+    // Sheba AI Assistant Center
+    Route::get('/ai-assistant', [AdminAiAssistantController::class, 'index'])->name('ai-assistant.index');
+    Route::post('/ai-assistant/settings', [AdminAiAssistantController::class, 'updateSettings'])->name('ai-assistant.settings');
+    Route::post('/ai-assistant/knowledge', [AdminAiAssistantController::class, 'storeKnowledge'])->name('ai-assistant.knowledge.store');
+    Route::put('/ai-assistant/knowledge/{aiKnowledgeSource}', [AdminAiAssistantController::class, 'updateKnowledge'])->name('ai-assistant.knowledge.update');
+    Route::delete('/ai-assistant/knowledge/{aiKnowledgeSource}', [AdminAiAssistantController::class, 'destroyKnowledge'])->name('ai-assistant.knowledge.destroy');
+    Route::delete('/ai-assistant/sessions/{chatSession}', [AdminAiAssistantController::class, 'destroySession'])->name('ai-assistant.sessions.destroy');
 
     // Portfolio CMS
     Route::get('/portfolio', [AdminProjectController::class, 'index'])->name('portfolio.index');
@@ -156,6 +186,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     // FAQs
     Route::get('/faqs', [AdminFaqController::class, 'index'])->name('faqs.index');
     Route::post('/faqs', [AdminFaqController::class, 'store'])->name('faqs.store');
+    Route::put('/faqs/{faq}', [AdminFaqController::class, 'update'])->name('faqs.update');
     Route::delete('/faqs/{faq}', [AdminFaqController::class, 'destroy'])->name('faqs.destroy');
 
     // Media Library
