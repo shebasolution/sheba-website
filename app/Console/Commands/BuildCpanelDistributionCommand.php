@@ -167,4 +167,3 @@ class BuildCpanelDistributionCommand extends Command
         return false;
     }
 }
-

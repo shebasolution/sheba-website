@@ -81,4 +81,3 @@ class EssentialSystemSeeder extends Seeder
         ]);
     }
 }
-

@@ -109,4 +109,3 @@ class DatabaseConnectionTester
         return 'Database connection failed: '.$msg;
     }
 }
-

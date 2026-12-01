@@ -49,4 +49,3 @@ class Product extends Model
         return $query->where('is_published', true)->where('is_featured', true)->orderBy('sort_order');
     }
 }
-

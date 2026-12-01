@@ -19,7 +19,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_sqlite, bcmath, fileinfo, gd
+          extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, pdo_sqlite, bcmath, fileinfo, curl, openssl, gd
           coverage: none
 
       - name: Setup Node.js 20
@@ -40,14 +40,16 @@ jobs:
       - name: Check PHP Code Style (Pint)
         run: vendor/bin/pint --test
 
-      - name: Run Test Suite
-        env:
-          DB_CONNECTION: sqlite
-          DB_DATABASE: ':memory:'
-        run: php artisan test
-
       - name: Build Static Production Assets (Vite)
         run: npm run build
 
       - name: Verify Build Artifacts
-        run: test -d public/build
+        run: test -d public/build && test -f public/build/manifest.json
+
+      - name: Run Test Suite
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+        run: php artisan test

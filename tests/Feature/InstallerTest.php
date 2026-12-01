@@ -14,6 +14,7 @@ use App\Services\Installer\SystemRequirementsChecker;
 use Dotenv\Dotenv;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -259,7 +260,7 @@ class InstallerTest extends BaseTestCase
         Config::set('database.default', 'sqlite');
         Config::set('database.connections.sqlite.database', $this->tempSqlitePath);
         DB::purge('sqlite');
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        Artisan::call('migrate', ['--force' => true]);
         InstallerState::writeCheckpoint('migrated');
 
         $check = app(DatabaseConnectionTester::class)->test([

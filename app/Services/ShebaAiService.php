@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\ChatMessage;
 use App\Models\ChatSession;
 use App\Models\Setting;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -232,7 +233,7 @@ class ShebaAiService
     /**
      * Convert ChatMessage history into valid alternating user/assistant turns.
      *
-     * @param  \Illuminate\Support\Collection<int, ChatMessage>  $recentDbMessages
+     * @param  Collection<int, ChatMessage>  $recentDbMessages
      * @return array<int, array{role: string, content: string}>
      */
     protected function formatConversationTurns($recentDbMessages, string $currentUserMessage): array
@@ -392,4 +393,3 @@ class ShebaAiService
         ];
     }
 }
-

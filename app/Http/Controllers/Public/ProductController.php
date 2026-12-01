@@ -60,4 +60,3 @@ class ProductController extends Controller
         ]);
     }
 }
-

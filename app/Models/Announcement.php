@@ -42,4 +42,3 @@ class Announcement extends Model
             ->latest('published_at');
     }
 }
-

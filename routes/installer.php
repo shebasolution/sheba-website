@@ -22,4 +22,3 @@ Route::middleware(['installer.guest'])
             Route::post('/execute', [InstallerController::class, 'execute'])->name('execute');
         });
     });
-

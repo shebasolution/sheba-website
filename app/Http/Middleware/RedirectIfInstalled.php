@@ -32,4 +32,3 @@ class RedirectIfInstalled
         ])->toResponse($request)->setStatusCode(403);
     }
 }
-

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\AiKnowledgeSource;
+use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\PageBlock;
 use App\Models\Product;
@@ -359,8 +360,8 @@ class CorporateEnhancementSeeder extends Seeder
         }
 
         // Deactivate legacy public calculator menu links if present
-        if (class_exists(\App\Models\MenuItem::class)) {
-            \App\Models\MenuItem::where('url', '/quote')->update(['is_active' => false]);
+        if (class_exists(MenuItem::class)) {
+            MenuItem::where('url', '/quote')->update(['is_active' => false]);
         }
 
         PageBlock::firstOrCreate(
@@ -461,4 +462,3 @@ class CorporateEnhancementSeeder extends Seeder
         }
     }
 }
-

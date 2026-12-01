@@ -36,4 +36,3 @@ class RedirectIfNotInstalled
         return redirect('/install');
     }
 }
-
