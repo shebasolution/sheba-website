@@ -21,6 +21,7 @@ class SitemapController extends Controller
         $staticPages = [
             '',
             '/about',
+            '/team',
             '/services',
             '/products',
             '/portfolio',

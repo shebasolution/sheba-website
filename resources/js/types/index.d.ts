@@ -244,10 +244,11 @@ export interface TeamMember {
     name: string;
     role: string;
     bio: string;
-    photo_url?: string;
-    linkedin_url?: string;
-    twitter_url?: string;
+    photo_url?: string | null;
+    linkedin_url?: string | null;
+    twitter_url?: string | null;
     sort_order: number;
+    is_active?: boolean;
 }
 
 export interface FaqItem {

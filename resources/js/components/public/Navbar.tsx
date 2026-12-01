@@ -86,6 +86,10 @@ export function Navbar() {
                             {t('nav.about')}
                         </Link>
 
+                        <Link href="/team" className={navLinkClass('/team')}>
+                            {t('nav.team')}
+                        </Link>
+
                         {/* Services Dropdown */}
                         <div
                             className="relative"
@@ -223,6 +227,13 @@ export function Navbar() {
                                 className="px-3 py-3 text-base font-semibold rounded-lg text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/60"
                             >
                                 {t('nav.about')}
+                            </Link>
+                            <Link
+                                href="/team"
+                                onClick={() => setIsOpen(false)}
+                                className="px-3 py-3 text-base font-semibold rounded-lg text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+                            >
+                                {t('nav.team')}
                             </Link>
                             <Link
                                 href="/services"

@@ -56,6 +56,10 @@ class PublicRoutesTest extends TestCase
     public function test_about_blog_careers_quote_contact_are_accessible(): void
     {
         $this->get('/about')->assertStatus(200);
+        $this->get('/team')
+            ->assertStatus(200)
+            ->assertInertia(fn ($page) => $page->component('Public/Team'));
+        $this->get('/teams')->assertStatus(301);
         $this->get('/blog')->assertStatus(200);
         $this->get('/careers')->assertStatus(200);
         $this->get('/contact')->assertStatus(200);

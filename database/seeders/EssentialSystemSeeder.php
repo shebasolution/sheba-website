@@ -55,10 +55,11 @@ class EssentialSystemSeeder extends Seeder
         $corePages = [
             ['slug' => 'home', 'title' => 'Home Page', 'subtitle' => 'Software Engineering & Digital Transformation', 'layout' => 'landing', 'sort_order' => 1],
             ['slug' => 'about', 'title' => 'About Us', 'subtitle' => 'Practical Technology Partner Built for Impact', 'layout' => 'default', 'sort_order' => 2],
-            ['slug' => 'services', 'title' => 'Services', 'subtitle' => 'Software & Digital Transformation Services', 'layout' => 'default', 'sort_order' => 3],
-            ['slug' => 'products', 'title' => 'Products', 'subtitle' => 'Purpose-Built Software Systems', 'layout' => 'default', 'sort_order' => 4],
-            ['slug' => 'portfolio', 'title' => 'Portfolio', 'subtitle' => 'Production Case Studies', 'layout' => 'default', 'sort_order' => 5],
-            ['slug' => 'contact', 'title' => 'Contact Us', 'subtitle' => 'Start a Project Conversation', 'layout' => 'default', 'sort_order' => 6],
+            ['slug' => 'team', 'title' => 'Our Team', 'subtitle' => 'Engineering Leadership & Specialists', 'layout' => 'default', 'sort_order' => 3],
+            ['slug' => 'services', 'title' => 'Services', 'subtitle' => 'Software & Digital Transformation Services', 'layout' => 'default', 'sort_order' => 4],
+            ['slug' => 'products', 'title' => 'Products', 'subtitle' => 'Purpose-Built Software Systems', 'layout' => 'default', 'sort_order' => 5],
+            ['slug' => 'portfolio', 'title' => 'Portfolio', 'subtitle' => 'Production Case Studies', 'layout' => 'default', 'sort_order' => 6],
+            ['slug' => 'contact', 'title' => 'Contact Us', 'subtitle' => 'Start a Project Conversation', 'layout' => 'default', 'sort_order' => 7],
         ];
 
         foreach ($corePages as $pageData) {

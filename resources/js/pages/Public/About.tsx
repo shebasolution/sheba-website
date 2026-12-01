@@ -2,6 +2,7 @@ import React from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { TeamMember, ClientLogo, PageProps } from '@/types';
+import { toUrl } from '@/lib/url';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -193,9 +194,19 @@ export default function About({ team, overviewBlock, introBlock, meta }: AboutPr
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                             {team.map((member) => (
                                 <Card key={member.id} className="p-6 space-y-4 bg-white dark:bg-slate-900/75 sheba-card-interactive">
-                                    <div className="w-12 h-12 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center font-bold text-lg text-brand-600 dark:text-brand-400">
-                                        {member.name.charAt(0)}
-                                    </div>
+                                    {member.photo_url ? (
+                                        <div className="w-16 h-16 rounded-2xl overflow-hidden border border-brand-500/20 bg-slate-100 dark:bg-slate-800">
+                                            <img
+                                                src={toUrl(member.photo_url)}
+                                                alt={member.name}
+                                                className="w-full h-full object-cover object-top"
+                                            />
+                                        </div>
+                                    ) : (
+                                        <div className="w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center font-bold text-xl text-brand-600 dark:text-brand-400">
+                                            {member.name.charAt(0)}
+                                        </div>
+                                    )}
                                     <div>
                                         <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
                                             {member.name}
@@ -209,6 +220,15 @@ export default function About({ team, overviewBlock, introBlock, meta }: AboutPr
                                     </p>
                                 </Card>
                             ))}
+                        </div>
+
+                        <div className="mt-10 text-center">
+                            <Link href="/team">
+                                <Button variant="outline" size="lg">
+                                    <span>View Full Team</span>
+                                    <ArrowRight className="w-4 h-4 ml-1.5" />
+                                </Button>
+                            </Link>
                         </div>
                     </div>
                 </section>

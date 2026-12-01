@@ -6,6 +6,7 @@ use App\Models\Client;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\Page;
+use App\Models\TeamMember;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
@@ -190,5 +191,69 @@ class AdminPagesTest extends TestCase
             'is_active' => true,
         ])->assertRedirect();
         $this->assertDatabaseHas('ai_knowledge_sources', ['title' => 'Enterprise SLA Standard']);
+    }
+
+    public function test_admin_can_add_edit_upload_photo_and_delete_team_member(): void
+    {
+        $fakePhoto = UploadedFile::fake()->image('member_portrait.jpg');
+
+        // 1. Create team member with photo
+        $this->actingAs($this->admin)->post('/admin/team', [
+            'name' => 'Selamawit Bekele',
+            'role' => 'Principal Software Architect',
+            'bio' => 'Leads enterprise backend and distributed systems engineering.',
+            'is_active' => true,
+            'photo' => $fakePhoto,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('team_members', [
+            'name' => 'Selamawit Bekele',
+            'role' => 'Principal Software Architect',
+        ]);
+
+        $member = TeamMember::where('name', 'Selamawit Bekele')->first();
+        $this->assertNotNull($member->photo_url);
+        $this->assertStringContainsString('/uploads/team/', $member->photo_url);
+        $this->assertFileExists(public_path(ltrim($member->photo_url, '/')));
+
+        // 2. Verify active member appears on public /team page
+        $this->get('/team')
+            ->assertStatus(200)
+            ->assertInertia(fn ($page) => $page
+                ->component('Public/Team')
+                ->where('team', fn ($team) => collect($team)->contains('name', 'Selamawit Bekele'))
+            );
+
+        // 3. Edit team member (update role, bio, hide from public)
+        $newPhoto = UploadedFile::fake()->image('updated_portrait.png');
+        $oldPhotoPath = public_path(ltrim($member->photo_url, '/'));
+
+        $this->actingAs($this->admin)->post("/admin/team/{$member->id}", [
+            'name' => 'Selamawit Bekele',
+            'role' => 'VP of Engineering',
+            'bio' => 'Oversees architecture, Odoo delivery, and AI systems.',
+            'is_active' => false,
+            'photo' => $newPhoto,
+        ])->assertRedirect();
+
+        $member->refresh();
+        $this->assertSame('VP of Engineering', $member->role);
+        $this->assertFalse($member->is_active);
+        $this->assertFileDoesNotExist($oldPhotoPath);
+        $this->assertFileExists(public_path(ltrim($member->photo_url, '/')));
+
+        // 4. Verify hidden member does not appear on public /team page
+        $this->get('/team')
+            ->assertStatus(200)
+            ->assertInertia(fn ($page) => $page
+                ->component('Public/Team')
+                ->where('team', fn ($team) => ! collect($team)->contains('name', 'Selamawit Bekele'))
+            );
+
+        // 5. Delete team member and ensure uploaded photo is deleted
+        $newPhotoPath = public_path(ltrim($member->photo_url, '/'));
+        $this->actingAs($this->admin)->delete("/admin/team/{$member->id}")->assertRedirect();
+        $this->assertDatabaseMissing('team_members', ['id' => $member->id]);
+        $this->assertFileDoesNotExist($newPhotoPath);
     }
 }

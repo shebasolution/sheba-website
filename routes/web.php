@@ -33,6 +33,7 @@ use App\Http\Controllers\Public\QuoteWizardController;
 use App\Http\Controllers\Public\SeoController;
 use App\Http\Controllers\Public\ServiceController;
 use App\Http\Controllers\Public\SitemapController;
+use App\Http\Controllers\Public\TeamController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -55,6 +56,8 @@ Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio
 Route::get('/portfolio/{slug}', [PortfolioController::class, 'show'])->name('portfolio.show');
 
 Route::get('/about', [AboutController::class, 'index'])->name('about');
+Route::get('/team', [TeamController::class, 'index'])->name('team');
+Route::get('/teams', fn () => redirect()->route('team', [], 301));
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
@@ -181,6 +184,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     // Team
     Route::get('/team', [AdminTeamMemberController::class, 'index'])->name('team.index');
     Route::post('/team', [AdminTeamMemberController::class, 'store'])->name('team.store');
+    Route::match(['post', 'put'], '/team/{teamMember}', [AdminTeamMemberController::class, 'update'])->name('team.update');
     Route::delete('/team/{teamMember}', [AdminTeamMemberController::class, 'destroy'])->name('team.destroy');
 
     // FAQs

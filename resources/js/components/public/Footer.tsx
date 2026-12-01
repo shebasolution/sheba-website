@@ -108,6 +108,7 @@ export function Footer() {
                         <ul className="space-y-2.5 text-sm">
                             <li><Link href="/" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Home</Link></li>
                             <li><Link href="/about" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">About Us</Link></li>
+                            <li><Link href="/team" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Our Team</Link></li>
                             <li><Link href="/services" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Services</Link></li>
                             <li><Link href="/products" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Products</Link></li>
                             {hasPortfolio && (
